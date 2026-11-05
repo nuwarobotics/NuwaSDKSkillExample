@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NUWA 情境測試</string>
+    <string name="brand">NUWA  /  情境測試</string>
+    <string name="status_preparing">準備中</string>
+    <string name="status_ready">服務就緒</string>
+    <string name="status_wifi">Wi-Fi</string>
+    <string name="status_not_wifi">非 Wi-Fi</string>
+    <string name="status_powered">電源／USB連接</string>
+    <string name="scenario_dialogue">對話</string>
+    <string name="scenario_toy">互動玩具</string>
+    <string name="scenario_move">移動</string>
+    <string name="scenario_fixed">原固定流程</string>
+    <string name="scenario_camera">臉部追蹤</string>
+    <string name="desc_dialogue">按開始 → 接收語音並轉文字 → 念回來</string>
+    <string name="desc_toy">拍頭、胸、兩手、長按頭 → 多部位燈色 → 動作暫停／繼續／停止</string>
+    <string name="desc_move">解鎖輪子 → 前進指令 1 秒 → 小幅轉向 1 秒 → 停止、鎖回</string>
+    <string name="desc_fixed">TTS → Motion → LED → Show Face → Touch Head → 接收語音</string>
+    <string name="desc_camera">開啟相機追蹤畫面 → 顯示臉框與座標 → 停止／返回時關閉辨識</string>
+    <string name="prompt_initial">請選擇情境，按開始</string>
+    <string name="consent_text">已拔除電源與 USB，機器人在平坦空曠地面；允許本次前景操作移動</string>
+    <string name="btn_ok">觀察正常</string>
+    <string name="btn_bad">觀察異常</string>
+    <string name="btn_skip">略過本題</string>
+    <string name="last_result_initial">每輪保留結果；切換與停止會先收尾</string>
+    <string name="btn_start">開始／重跑</string>
+    <string name="btn_stop">■ 停止</string>
+    <string name="btn_next">下一項</string>
+    <string name="prompt_switched">已切換到「%1$s」，按開始即可測試</string>
+    <string name="prompt_move_blocked">移動尚未開始\n請連上 Wi-Fi、拔除電源／USB，並勾選場地確認</string>
+    <string name="prompt_settling">準備開始「%1$s」…</string>
+    <string name="round_result">第 %1$d 輪  ·  %2$s</string>
+    <string name="prompt_dialogue_listen">接收語音\n請說一段話，例如：今天心情很好</string>
+    <string name="detail_stt_timeout">20秒未收到STT回呼</string>
+    <string name="prompt_speak">說話\n%1$s</string>
+    <string name="detail_tts_timeout">20秒未收到TTS完成</string>
+    <string name="detail_tts_callback">TTS完成回呼</string>
+    <string name="detail_empty_text">回傳文字為空</string>
+    <string name="tts_hello">你好，我是凱比</string>
+    <string name="tts_not_heard">這次沒有聽清楚，請再試一次</string>
+    <string name="tts_heard">我聽到你說，%1$s</string>
+    <string name="prompt_tap_head">請拍一下頭</string>
+    <string name="prompt_tap_chest">請輕拍胸口</string>
+    <string name="prompt_tap_hand3">請輕拍機器人的右手</string>
+    <string name="prompt_tap_hand4">請輕拍機器人的左手</string>
+    <string name="prompt_long_press_head">請長按頭部超過 1 秒，再放開</string>
+    <string name="detail_touch_timeout">20秒沒有預期觸碰</string>
+    <string name="touch_wrong_part">剛收到部位 %1$d；本題等待部位 %2$d</string>
+    <string name="prompt_long_press_received">已收到長按，請放開頭部</string>
+    <string name="prompt_touch_received">已收到部位 %1$d；燈色回應中</string>
+    <string name="prompt_led1">燈光 1 / 3：臉兩側紅色</string>
+    <string name="prompt_led2">燈光 2 / 3：胸口綠色呼吸燈</string>
+    <string name="prompt_led3">燈光 3 / 3：兩手藍色／紫色</string>
+    <string name="ask_led">剛才是否看到臉紅、胸綠呼吸、雙手藍／紫？</string>
+    <string name="prompt_motion_test">動作測試：揮手 → 暫停 → 繼續 → 中途停止</string>
+    <string name="detail_motion_failed">動作播放失敗</string>
+    <string name="detail_complete_after_stop">停止指令後收到完成回呼</string>
+    <string name="detail_ended_before_stop">尚未送停止已自然結束</string>
+    <string name="detail_stop_callback">停止後收到停止回呼</string>
+    <string name="ask_motion">動作是否確實暫停、繼續，並在停止後停下？</string>
+    <string name="ask_motion_short">動作是否有暫停、繼續及停止？</string>
+    <string name="detail_motion_cb_timeout">未收到動作停止／完成回呼</string>
+    <string name="prompt_motion_pause">動作暫停 1 秒</string>
+    <string name="prompt_motion_resume">繼續動作</string>
+    <string name="prompt_motion_stop">停止動作，等待回呼</string>
+    <string name="prompt_ask">%1$s\n請按下方觀察結果（30 秒內）</string>
+    <string name="detail_observer_ok">現場確認正常</string>
+    <string name="detail_observer_bad">現場確認異常</string>
+    <string name="detail_no_observation">沒有現場觀察結果</string>
+    <string name="detail_user_skip_observe">使用者略過觀察</string>
+    <string name="detail_user_skip_part">使用者略過此部位</string>
+    <string name="detail_move_guard">未符合Wi-Fi／拔線／場地確認</string>
+    <string name="prompt_wheels_unlocked">輪子解鎖；準備短距前進</string>
+    <string name="prompt_forward">前進指令 1 秒</string>
+    <string name="prompt_forward_stopped">前進停止；準備小幅轉向</string>
+    <string name="prompt_turn">小幅轉向指令 1 秒</string>
+    <string name="ask_move">是否看到短距前進、小幅轉向，最後完全停止？</string>
+    <string name="reason_move_conditions">Wi-Fi／拔線條件改變，已停止移動</string>
+    <string name="detail_ready_cached">本次app已收到服務就緒事件</string>
+    <string name="prompt_t2">T2 揮手</string>
+    <string name="detail_bye_done">666_RE_Bye完成</string>
+    <string name="detail_bye_not_done">停止後500ms沒有完成</string>
+    <string name="detail_motion_timeout">動作回呼逾時</string>
+    <string name="prompt_t3">T3 臉兩側紅燈 2 秒</string>
+    <string name="detail_led_timer">紅色指令送出並等待2秒</string>
+    <string name="prompt_t4">T4 顯示臉 2 秒</string>
+    <string name="detail_face_hidden">顯示2秒後隱藏</string>
+    <string name="detail_face_service">臉服務未連上</string>
+    <string name="detail_no_head_touch">沒人摸頭</string>
+    <string name="detail_head_part">頭 part=1</string>
+    <string name="prompt_voice_say">機器人系統語言＝%1$s，請說：%2$s 或 %3$s</string>
+    <string name="detail_voice_timeout">語音指令20秒逾時</string>
+    <string name="detail_grammar_failed">文法失敗 %1$s</string>
+    <string name="reason_user_stop">使用者停止</string>
+    <string name="reason_switch">切換情境</string>
+    <string name="reason_open_camera">開啟臉部追蹤</string>
+    <string name="reason_restart">重新開始</string>
+    <string name="reason_move_changed">移動條件改變</string>
+    <string name="reason_leave">離開畫面，已收尾</string>
+    <string name="reason_service_stop">服務停止</string>
+    <string name="reason_service_crash">服務中斷</string>
+    <string name="prompt_stopped">%1$s；可重新開始或切換情境</string>
+    <string name="prompt_service_recovered">服務已恢復，請按開始重新測試</string>
+    <string name="prompt_round_done">本輪完成\n可重跑、切換情境，或選擇循環</string>
+    <string name="prompt_move_round_done">本輪移動已結束，場地確認已取消\n再次移動請重新勾選並按開始</string>
+    <string name="prompt_loop_paused">循環／輪播已暫停在移動\n每輪需重新勾選場地確認並按開始；請確認 Wi-Fi 且已拔線</string>
+    <string name="prompt_loop_wait">等待下一輪「%1$s」\n按停止可取消循環</string>
+    <string name="prompt_loop_stopped">循環已停止，按開始可再跑</string>
+    <string name="camera_title">臉部追蹤 / Android</string>
+    <string name="camera_idle">尚未開始</string>
+    <string name="camera_hint">辨識臉的位置；不提供相機影像預覽</string>
+    <string name="btn_track_start">開始追蹤</string>
+    <string name="btn_track_stop">停止追蹤</string>
+    <string name="btn_back">返回情境選單</string>
+    <string name="camera_stopped">已停止</string>
+    <string name="camera_back">返回選單</string>
+    <string name="camera_connecting">正在連接相機服務…</string>
+    <string name="camera_not_connected">相機服務未連線，請按開始重試</string>
+    <string name="camera_connected_waiting">相機服務已連線，等待追蹤資料…</string>
+    <string name="camera_start_failed">無法開始：%1$s</string>
+    <string name="camera_tracking_none">追蹤中 · 沒有偵測到臉</string>
+    <string name="camera_no_face">無臉</string>
+    <string name="camera_metrics">資料 %1$d 筆  ·  %2$.1f 筆/秒  ·  %3$s</string>
+    <string name="camera_stop_failed_suffix">%1$s（停止指令失敗）</string>
+    <string name="camera_total">累計收到 %1$d 筆資料；返回後需手動重新開始</string>
+    <string name="camera_lost">追蹤資料已中斷，請停止後重試</string>
+    <string name="camera_no_data">尚未收到追蹤資料，請確認相機服務或停止後重試</string>
+    <string name="camera_left_screen">已離開畫面，辨識已停止</string>
+    <string name="camera_closed">畫面已關閉</string>
+    <string name="view_caption">640 × 480  ·  左右鏡像  ·  座標示意</string>
+    <string name="view_no_face">目前沒有臉框</string>
+    <string-array name="loop_modes">
+        <item>單次</item>
+        <item>循環本項</item>
+        <item>輪播三情境</item>
+    </string-array>
+    <string-array name="gap_modes">
+        <item>間隔 3 秒</item>
+        <item>間隔 5 秒</item>
+        <item>間隔 10 秒</item>
+    </string-array>
+    <string-array name="touch_prompts">
+        <item>@string/prompt_tap_head</item>
+        <item>@string/prompt_tap_chest</item>
+        <item>@string/prompt_tap_hand3</item>
+        <item>@string/prompt_tap_hand4</item>
+        <item>@string/prompt_long_press_head</item>
+    </string-array>
+    <plurals name="camera_tracking_faces">
+        <item quantity="other">追蹤中 · 偵測到 %1$d 張臉</item>
+    </plurals>
+</resources>

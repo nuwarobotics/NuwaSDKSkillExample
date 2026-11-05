@@ -1,0 +1,24 @@
+.DS_Store
+# Android
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/.idea/
+*.iml
+# Unity
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Ll]ogs/
+unity/[Uu]ser[Ss]ettings/
+unity/[Bb]uilds/
+unity/*.csproj
+unity/*.sln
+# build outputs
+*.apk
+android/app/build*/
+
+# Local AI assistant instructions (not published)
+AGENTS.md
+CLAUDE.md

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_label" translatable="false">Language / 語言 / 语言 / 言語</string>
+    <string-array name="language_names" translatable="false">
+        <item>English</item>
+        <item>繁體中文 (Traditional Chinese)</item>
+        <item>简体中文 (Simplified Chinese)</item>
+        <item>日本語 (Japanese)</item>
+    </string-array>
+    <string name="app_name">NUWA Scenario Test</string>
+    <string name="brand">NUWA  /  Scenario Test</string>
+    <string name="status_preparing">Preparing</string>
+    <string name="status_ready">Service ready</string>
+    <string name="status_wifi">Wi-Fi</string>
+    <string name="status_not_wifi">Not Wi-Fi</string>
+    <string name="status_powered">Power / USB connected</string>
+    <string name="scenario_dialogue">Dialogue</string>
+    <string name="scenario_toy">Interactive toy</string>
+    <string name="scenario_move">Movement</string>
+    <string name="scenario_fixed">Original fixed flow</string>
+    <string name="scenario_camera">Face tracking</string>
+    <string name="desc_dialogue">Press Start → capture speech and convert it to text → read it back</string>
+    <string name="desc_toy">Tap head, chest and both hands, long-press head → LED colors per body part → motion pause / resume / stop</string>
+    <string name="desc_move">Unlock wheels → move forward for 1 s → turn slightly for 1 s → stop and lock again</string>
+    <string name="desc_fixed">TTS → Motion → LED → Show Face → Touch Head → voice command</string>
+    <string name="desc_camera">Open the camera tracking screen → show face box and coordinates → recognition is turned off on stop / back</string>
+    <string name="prompt_initial">Choose a scenario, then press Start</string>
+    <string name="consent_text">Power and USB unplugged, robot on flat open floor; allow movement for this foreground run</string>
+    <string name="btn_ok">Looks normal</string>
+    <string name="btn_bad">Looks wrong</string>
+    <string name="btn_skip">Skip this item</string>
+    <string name="last_result_initial">Results are kept for each round; switching or stopping cleans up first</string>
+    <string name="btn_start">Start / Rerun</string>
+    <string name="btn_stop">■ Stop</string>
+    <string name="btn_next">Next</string>
+    <string name="prompt_switched">Switched to “%1$s”. Press Start to test.</string>
+    <string name="prompt_move_blocked">Movement has not started\nConnect to Wi-Fi, unplug power / USB, and tick the area check</string>
+    <string name="prompt_settling">Getting ready to start “%1$s”…</string>
+    <string name="round_result">Round %1$d  ·  %2$s</string>
+    <string name="prompt_dialogue_listen">Listening\nSay something, for example: I am in a great mood today</string>
+    <string name="detail_stt_timeout">No speech-to-text callback within 20 s</string>
+    <string name="prompt_speak">Speaking\n%1$s</string>
+    <string name="detail_tts_timeout">No TTS completion callback within 20 s</string>
+    <string name="detail_tts_callback">TTS completion callback</string>
+    <string name="detail_empty_text">Returned text is empty</string>
+    <string name="tts_hello">Hello, I am Kebbi</string>
+    <string name="tts_not_heard">I did not catch that. Please try again.</string>
+    <string name="tts_heard">I heard you say: %1$s</string>
+    <string name="prompt_tap_head">Tap the head</string>
+    <string name="prompt_tap_chest">Tap the chest</string>
+    <string name="prompt_tap_hand3">Tap the robot\'s right hand</string>
+    <string name="prompt_tap_hand4">Tap the robot\'s left hand</string>
+    <string name="prompt_long_press_head">Press and hold the head for more than 1 second, then release</string>
+    <string name="detail_touch_timeout">No expected touch within 20 s</string>
+    <string name="touch_wrong_part">Just received part %1$d; this item is waiting for part %2$d</string>
+    <string name="prompt_long_press_received">Long press received. Release the head.</string>
+    <string name="prompt_touch_received">Received part %1$d; LED responding</string>
+    <string name="prompt_led1">LED 1 / 3: red on both sides of the face</string>
+    <string name="prompt_led2">LED 2 / 3: green breathing light on the chest</string>
+    <string name="prompt_led3">LED 3 / 3: blue / purple on both hands</string>
+    <string name="ask_led">Did you see red on the face, green breathing on the chest, and blue / purple on both hands?</string>
+    <string name="prompt_motion_test">Motion test: wave → pause → resume → stop midway</string>
+    <string name="detail_motion_failed">Motion playback failed</string>
+    <string name="detail_complete_after_stop">Completion callback received after the stop command</string>
+    <string name="detail_ended_before_stop">Ended on its own before the stop command was sent</string>
+    <string name="detail_stop_callback">Stop callback received after the stop command</string>
+    <string name="ask_motion">Did the motion really pause, resume, and stop after the stop command?</string>
+    <string name="ask_motion_short">Did the motion pause, resume and stop?</string>
+    <string name="detail_motion_cb_timeout">No motion stop / complete callback received</string>
+    <string name="prompt_motion_pause">Motion paused for 1 second</string>
+    <string name="prompt_motion_resume">Resuming motion</string>
+    <string name="prompt_motion_stop">Stopping motion, waiting for callback</string>
+    <string name="prompt_ask">%1$s\nPress an observation result below (within 30 s)</string>
+    <string name="detail_observer_ok">Confirmed normal on site</string>
+    <string name="detail_observer_bad">Confirmed abnormal on site</string>
+    <string name="detail_no_observation">No on-site observation result</string>
+    <string name="detail_user_skip_observe">User skipped the observation</string>
+    <string name="detail_user_skip_part">User skipped this body part</string>
+    <string name="detail_move_guard">Wi-Fi / unplugged / area check not satisfied</string>
+    <string name="prompt_wheels_unlocked">Wheels unlocked; getting ready for a short forward move</string>
+    <string name="prompt_forward">Forward command for 1 second</string>
+    <string name="prompt_forward_stopped">Forward stopped; getting ready for a small turn</string>
+    <string name="prompt_turn">Small turn command for 1 second</string>
+    <string name="ask_move">Did you see a short forward move, a small turn, and a complete stop at the end?</string>
+    <string name="reason_move_conditions">Wi-Fi / unplug conditions changed; movement stopped</string>
+    <string name="detail_ready_cached">This app run has already received the service-ready event</string>
+    <string name="prompt_t2">T2 Wave</string>
+    <string name="detail_bye_done">666_RE_Bye completed</string>
+    <string name="detail_bye_not_done">Not completed 500 ms after stop</string>
+    <string name="detail_motion_timeout">Motion callback timed out</string>
+    <string name="prompt_t3">T3 Red LEDs on both sides of the face for 2 s</string>
+    <string name="detail_led_timer">Red command sent, waited 2 s</string>
+    <string name="prompt_t4">T4 Show face for 2 s</string>
+    <string name="detail_face_hidden">Hidden after showing for 2 s</string>
+    <string name="detail_face_service">Face service not connected</string>
+    <string name="detail_no_head_touch">Nobody touched the head</string>
+    <string name="detail_head_part">Head part=1</string>
+    <string name="prompt_voice_say">Robot system language = %1$s. Please say: %2$s or %3$s</string>
+    <string name="detail_voice_timeout">Voice command timed out after 20 s</string>
+    <string name="detail_grammar_failed">Grammar creation failed: %1$s</string>
+    <string name="reason_user_stop">User stopped</string>
+    <string name="reason_switch">Switching scenario</string>
+    <string name="reason_open_camera">Opening face tracking</string>
+    <string name="reason_restart">Restarting</string>
+    <string name="reason_move_changed">Movement conditions changed</string>
+    <string name="reason_leave">Left the screen; cleaned up</string>
+    <string name="reason_service_stop">Service stopped</string>
+    <string name="reason_service_crash">Service interrupted</string>
+    <string name="prompt_stopped">%1$s; you can restart or switch scenario</string>
+    <string name="prompt_service_recovered">Service recovered. Press Start to test again.</string>
+    <string name="prompt_round_done">Round complete\nRerun, switch scenario, or choose a loop</string>
+    <string name="prompt_move_round_done">Movement round finished; area check cleared\nTo move again, tick the check and press Start again</string>
+    <string name="prompt_loop_paused">Loop / rotation paused at Movement\nEach round needs the area check ticked and Start pressed again; make sure Wi-Fi is on and cables are unplugged</string>
+    <string name="prompt_loop_wait">Waiting for next round of “%1$s”\nPress Stop to cancel the loop</string>
+    <string name="prompt_loop_stopped">Loop stopped. Press Start to run again.</string>
+    <string name="camera_title">Face Tracking / Android</string>
+    <string name="camera_idle">Not started</string>
+    <string name="camera_hint">Detects face position; no camera image preview is provided</string>
+    <string name="btn_track_start">Start tracking</string>
+    <string name="btn_track_stop">Stop tracking</string>
+    <string name="btn_back">Back to scenario menu</string>
+    <string name="camera_stopped">Stopped</string>
+    <string name="camera_back">Back to menu</string>
+    <string name="camera_connecting">Connecting to the camera service…</string>
+    <string name="camera_not_connected">Camera service not connected. Press Start to retry.</string>
+    <string name="camera_connected_waiting">Camera service connected, waiting for tracking data…</string>
+    <string name="camera_start_failed">Unable to start: %1$s</string>
+    <string name="camera_tracking_none">Tracking · no face detected</string>
+    <string name="camera_no_face">no face</string>
+    <string name="camera_metrics">%1$d samples  ·  %2$.1f samples/s  ·  %3$s</string>
+    <string name="camera_stop_failed_suffix">%1$s (stop command failed)</string>
+    <string name="camera_total">%1$d samples received in total; restart manually after returning</string>
+    <string name="camera_lost">Tracking data interrupted. Stop and try again.</string>
+    <string name="camera_no_data">No tracking data yet. Check the camera service, or stop and try again.</string>
+    <string name="camera_left_screen">Left the screen; recognition stopped</string>
+    <string name="camera_closed">Screen closed</string>
+    <string name="view_caption">640 × 480  ·  mirrored left/right  ·  coordinates are indicative</string>
+    <string name="view_no_face">No face box right now</string>
+    <string-array name="loop_modes">
+        <item>Once</item>
+        <item>Repeat this item</item>
+        <item>Rotate 3 scenarios</item>
+    </string-array>
+    <string-array name="gap_modes">
+        <item>Gap 3 s</item>
+        <item>Gap 5 s</item>
+        <item>Gap 10 s</item>
+    </string-array>
+    <string-array name="touch_prompts">
+        <item>@string/prompt_tap_head</item>
+        <item>@string/prompt_tap_chest</item>
+        <item>@string/prompt_tap_hand3</item>
+        <item>@string/prompt_tap_hand4</item>
+        <item>@string/prompt_long_press_head</item>
+    </string-array>
+    <plurals name="camera_tracking_faces">
+        <item quantity="one">Tracking · %1$d face detected</item>
+        <item quantity="other">Tracking · %1$d faces detected</item>
+    </plurals>
+</resources>
