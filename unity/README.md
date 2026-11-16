@@ -4,16 +4,16 @@
 
 This Unity project builds one Android app. It uses NUWA's Unity package to demonstrate the fixed tests (speaking, waving, LEDs, robot face, head tap, voice command) and camera face tracking. Both features are in the same app, and you switch between them with the tabs at the top.
 
-To run the sample you need Unity 2022.3.62f3 (tick Android Build Support, OpenJDK, and Android SDK & NDK Tools when installing) and an NB3. For how to connect to the robot, see "連上機器人（adb）" (Connect to the robot) in the skill.
+To run the sample you need Unity 2022.3.62f3 (tick Android Build Support, OpenJDK, and Android SDK & NDK Tools when installing) and an NB3. For how to connect to the robot, see [Connect to the robot (adb)](../skill/nuwa-robot-sdk/SKILL.md#connect-to-the-robot-adb) in the skill.
 
-Voice commands must be spoken in the language of the region the robot is sold in. See "Voice commands" below.
+Voice commands are recognized when spoken in the language of the region the robot is sold in. See "Voice commands" below.
 
 ## Main files
 
 | Path | Contents |
 |---|---|
 | `Assets/Scenes/Samples.unity` | The only startup scene |
-| `Assets/Scripts/UnitySampleHub.cs` | Main menu, tabs, language menu |
+| `Assets/Scripts/UnitySampleHub.cs` | Main menu, tabs |
 | `Assets/Scripts/RobotEvaluation.cs` | The fixed tests (speech, wave, LED, robot face, head tap, voice command) |
 | `Assets/Scripts/CameraTrackingSample.cs`, `FaceTrackingGeometry.cs`, `CameraUIFocus.cs` | Face tracking |
 | `Assets/Scripts/SampleLocalization.cs` | Four-language UI text, and the voice command greetings and matching |
@@ -43,7 +43,7 @@ Project settings: package name `com.example.nuwasample.unity`, minSdk 28, target
 ## How to use
 
 1. Open the app and wait until the screen shows "Robot ready".
-2. Tabs at the top: "Menu", "Fixed tests", "Face tracking", the language menu, and "Exit". Switching tabs stops the current feature first.
+2. Tabs at the top: "Menu", "Fixed tests", "Face tracking", and "Exit". Switching tabs stops the current feature first.
 3. **Fixed tests**: press "Start / restart" to run the items below in order; "ASR only" runs only the voice command; "Stop tests" aborts and hands back the LED and motion control the app took. The screen labels the items T0 to T6:
    - T0: waits for the robot service to be ready.
    - T1: speaks a sentence.
@@ -58,12 +58,7 @@ Project settings: package name `com.example.nuwasample.unity`, minSdk 28, target
 5. Pressing HOME or leaving the app stops the current feature; returning to the app does not restart it automatically.
 
 ## Language
-
-The top always has a `Language / 語言 / 语言 / 言語` menu. The options are 繁體中文, English, 简体中文 and 日本語, each followed by its English name.
-
-The first launch follows the robot's system language; once you choose, the app remembers it and opens in the same language next time.
-
-Changing the language does not stop tracking that is running, and does not rerun the tests.
+The app has no language menu: the UI follows the **robot's system language**. Supported UI languages are Traditional Chinese, Simplified Chinese, Japanese and English; any other system language shows English.
 
 The sentence the robot speaks in T1, "你好，我是凱比" (凱比 is the robot's name, Kebbi), does not change with the UI language.
 
@@ -82,7 +77,11 @@ The screen shows "Robot system language = <tag>. Please say: ...".
 
 The recognized text must equal one of the two phrases (case-insensitive, ignoring punctuation and extra spaces).
 
-Voice commands are recognized when the system language is a language of the region the robot is sold in: "早安" in Traditional Chinese and "good morning" in English on a robot sold in Taiwan, "おはよう" on a robot sold in Japan, and "早上好" on a robot sold in a Simplified Chinese region. If the system language is switched to another region's language (for example Japanese or Simplified Chinese on a robot sold in Taiwan), the robot does not start listening, and the app receives no notification at all, so the item waits for the 20-second timeout and shows "SKIP".
+The phrases are chosen by the robot's system language.
+
+With the system language set to Traditional Chinese, "早安" is recognized; with English, "good morning" is recognized. After the system language is switched to another region's language (for example Japanese or Simplified Chinese on a robot sold in Taiwan), the robot does not start listening and the app receives no notification.
+
+The item has a total deadline of 20 seconds, which includes preparing the phrase set. On timeout the item is marked SKIP and the screen shows a troubleshooting prompt: check the system language and the separate "Voice language" setting. The app does not repeat automatically; run the item again by hand.
 
 The Unity log records the system language, the registered phrases and the notifications received.
 

@@ -1,68 +1,68 @@
-# 說話（文字轉語音）
+# Speaking (text-to-speech)
 
-讓機器人把一段文字念出來，念完會通知你的 app。
+Make the robot read a piece of text aloud. Your app is notified when it finishes.
 
-## 支援的方法
+## Supported methods
 
-下表是這個功能能用的全部方法。表外的方法（包括 SDK 裡看得到的 `pauseTTS`、`resumeTTS`）不在支援範圍內，不應使用。
+The table below lists every method this feature supports. Methods not in the table (including `pauseTTS` and `resumeTTS`, which are visible in the SDK) are out of scope and should not be used.
 
-| 要做的事 | Android（`NuwaRobotAPI`） | Unity（`Nuwa`） |
+| Task | Android (`NuwaRobotAPI`) | Unity (`Nuwa`) |
 |---|---|---|
-| 用機器人目前的語言念一段文字 | `startTTS(String text)` | `Nuwa.startTTS(string tts)` |
-| 用指定的語言念一段文字 | `startTTS(String text, String locale)` | `Nuwa.startTTS(string tts, string locale)` |
-| 停止念 | `stopTTS()` | `Nuwa.stopTTS()` |
-| 念完的通知 | `VoiceEventListener.onTTSComplete(boolean isError)` | 事件 `Nuwa.onTTSComplete`（`Action<bool>`） |
+| Speak text in the robot's current language | `startTTS(String text)` | `Nuwa.startTTS(string tts)` |
+| Speak text in a specified language | `startTTS(String text, String locale)` | `Nuwa.startTTS(string tts, string locale)` |
+| Stop speaking | `stopTTS()` | `Nuwa.stopTTS()` |
+| Finished-speaking notification | `VoiceEventListener.onTTSComplete(boolean isError)` | Event `Nuwa.onTTSComplete` (`Action<bool>`) |
 
 ## Android
 
-前提：已照 SKILL.md「快速上手：Android」建立 `mRobot`，而且已經收到 `onWikiServiceStart()`。
+Prerequisite: `mRobot` was created as in "Quick start: Android" in SKILL.md, and `onWikiServiceStart()` has been received.
 
-### 念一段文字，念完再做下一件事
+### Speak text, then do the next thing when it finishes
 
-1. 註冊語音事件。`VoiceEventCallback` 已經把所有方法寫成空的，只要覆寫需要的那個。
-   - 整個 app 只能有一個語音事件監聽者：再呼叫一次 `registerVoiceEventListener` 會取代前一個。若同時用到指令辨識或語音轉文字，應把它們的回呼寫在同一個 `VoiceEventCallback` 裡。
+1. Register the voice events. `VoiceEventCallback` already implements every method as empty, so override only the one you need.
+   - The whole app can have only one voice event listener: calling `registerVoiceEventListener` again replaces the previous one. If you also use command recognition or speech-to-text, put their callbacks in the same `VoiceEventCallback`.
    ```java
    mRobot.registerVoiceEventListener(new VoiceEventCallback() {
        @Override
        public void onTTSComplete(boolean isError) {
-           // 說完了。isError 一律是 false（念完、被 stopTTS 停掉都是 false），不能用它判斷有沒有出錯
+           // Finished speaking. isError is always false (false both when speech finishes and when stopTTS stops it), so you cannot use it to detect errors
        }
    });
    ```
-2. 呼叫 `startTTS`。這個方法會馬上返回，不會等念完。
+2. Call `startTTS`. The method returns immediately and does not wait for the speech to finish.
    ```java
-   mRobot.startTTS("你好，很高興認識你");
+   mRobot.startTTS("你好，很高興認識你"); // "Hello, nice to meet you" (spoken in Chinese)
    ```
-3. 念完時會收到 `onTTSComplete(false)`。
+3. When speech finishes you receive `onTTSComplete(false)`.
 
-### 指定語言
+### Specify the language
 
-第二個參數用 `NuwaRobotAPI` 的語言常數，例如 `NuwaRobotAPI.ENGLISH`（`"en"`）、`NuwaRobotAPI.CHINESE_TAIWAN`（`"zh_TW"`）。
+For the second parameter, use the language constants of `NuwaRobotAPI`, for example `NuwaRobotAPI.ENGLISH` (`"en"`) or `NuwaRobotAPI.CHINESE_TAIWAN` (`"zh_TW"`).
 
 ```java
 mRobot.startTTS("Nice to meet you", NuwaRobotAPI.ENGLISH);
 ```
 
-- 這個寫法會先把說話語言改成指定的值，再念。下一句不指定語言時，會回到原本的中文聲音，不會沿用英文。
-- 指定的語言機器人沒有時，app 收不到任何錯誤（`isError` 都是 false）。
+- This form first changes the speaking language to the specified value, then speaks. If the next call does not specify a language, it returns to the original Chinese voice and does not keep using English.
+- If the robot does not have the specified language, the app receives no error (`isError` is always false).
 
-### 停止
+### Stop
 
 ```java
 mRobot.stopTTS();
 ```
 
-停止後會收到 `onTTSComplete`，`isError` 是 false，跟念完時一樣，分不出是念完還是被停掉。
+After stopping, you receive `onTTSComplete` with `isError` false, the same as when speech finishes, so you cannot tell finished from stopped.
 
-### 調整語速和音調
+### Adjust speech rate and pitch
 
-NB3 上目前沒有作用，不列入支援。不建議依賴這兩個設定。
+Currently has no effect on NB3 and is not supported. It is not recommended to rely on these two settings.
 
-- NB3 上，`speed` 設 10～300、`pitch` 設 50～200，同一句話的快慢、高低都一樣，從開始念到收到 `onTTSComplete` 的時間也一樣。
+- On NB3, with `speed` set to 10-300 and `pitch` set to 50-200, the speed and pitch of the same sentence are identical, and so is the time from the start of speech to receiving `onTTSComplete`.
 
 ## Unity
 
-前提：場景裡已經有 SKILL.md「快速上手：Unity」的 `NuwaBootstrap`。下面的 `SayHello` 在服務就緒後念一句，念完印 log。服務就緒本身要等多久，見 SKILL.md「快速上手：Unity」第 5 步。
+Prerequisite: the scene already contains the `NuwaBootstrap` from "Quick start: Unity" in SKILL.md. The `SayHello` below speaks one sentence once the service is ready and prints a log when done. For how long it takes for the service to become ready, see step 5 of "Quick start: Unity" in SKILL.md.
 
 ```csharp
 using UnityEngine;
@@ -79,26 +79,26 @@ public class SayHello : MonoBehaviour
         if (NuwaBootstrap.Ready && !spoke)
         {
             spoke = true;
-            Nuwa.startTTS("你好，很高興認識你");
+            Nuwa.startTTS("你好，很高興認識你"); // "Hello, nice to meet you" (spoken in Chinese)
         }
     }
 
-    // 機器人的事件不在 Unity 主執行緒上送進來，要碰 Unity 物件時先丟回主執行緒
+    // Robot events are not delivered on the Unity main thread; post back to the main thread before touching Unity objects
     void OnTTSComplete(bool isError)
     {
-        NuwaBootstrap.RunOnMainThread(() => Debug.Log("念完了，isError=" + isError));
+        NuwaBootstrap.RunOnMainThread(() => Debug.Log("Finished speaking, isError=" + isError));
     }
 }
 ```
 
-- `Nuwa.startTTS(text, locale)` 的 `locale` 用和 Android 相同的字串，例如 `"en"`、`"zh_TW"`。
-- 調整語速、音調在 NB3 上目前沒有作用（見上方「調整語速和音調」），Unity 也不列入支援。
-- `Nuwa.startTTS` 被呼叫時，會先觸發 C# 事件 `Nuwa.onStartTTs`，再把文字送給機器人。
-- 在機器人上，Unity 的 `onTTSComplete` 收到的值一律是 `false`，跟 Android 一樣不能用來判斷有沒有出錯。
-- 在 Unity Editor 裡執行時，不會出聲音，只會印 log；約 3 秒後會觸發 `onTTSComplete(true)`。這個 `true` 是模擬用的，不代表出錯，只在 Editor 會這樣。
+- The `locale` of `Nuwa.startTTS(text, locale)` uses the same strings as Android, for example `"en"` and `"zh_TW"`.
+- Adjusting speech rate and pitch currently has no effect on NB3 (see "Adjust speech rate and pitch" above), and is not supported in Unity either.
+- When `Nuwa.startTTS` is called, it first fires the C# event `Nuwa.onStartTTs`, then sends the text to the robot.
+- On the robot, the value Unity's `onTTSComplete` receives is always `false`; as on Android, it cannot be used to detect errors.
+- When running in the Unity Editor, no sound plays and only a log is printed; about 3 seconds later `onTTSComplete(true)` fires. This `true` is simulated and does not mean an error; it happens only in the Editor.
 
-## 限制與已知狀況
+## Limitations and known behavior
 
-- **要等服務就緒**：建議在收到 `onWikiServiceStart()` 之後才呼叫 `startTTS`。
-- **念的時候又呼叫 `startTTS`**：新的一句排在後面，不會蓋掉舊的。兩句都會念完，`onTTSComplete` 收到兩次（第一句念完一次、第二句念完一次）。要馬上換一句話時，先呼叫 `stopTTS()` 再念。
-- **音量**：跟著機器人的系統媒體音量。
+- **Wait for the service to be ready**: it is recommended to call `startTTS` only after receiving `onWikiServiceStart()`.
+- **Calling `startTTS` while speaking**: the new sentence is queued behind the old one and does not replace it. Both sentences are spoken in full, and `onTTSComplete` is received twice (once when the first sentence finishes, once when the second does). To switch to a new sentence immediately, call `stopTTS()` first, then speak.
+- **Volume**: follows the robot's system media volume.

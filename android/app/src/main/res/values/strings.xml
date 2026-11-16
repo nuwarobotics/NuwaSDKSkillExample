@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="language_label" translatable="false">Language / 語言 / 语言 / 言語</string>
-    <string-array name="language_names" translatable="false">
-        <item>English</item>
-        <item>繁體中文 (Traditional Chinese)</item>
-        <item>简体中文 (Simplified Chinese)</item>
-        <item>日本語 (Japanese)</item>
-    </string-array>
     <string name="app_name">NUWA Scenario Test</string>
     <string name="brand">NUWA  /  Scenario Test</string>
     <string name="status_preparing">Preparing</string>
@@ -157,4 +150,6 @@
         <item quantity="one">Tracking · %1$d face detected</item>
         <item quantity="other">Tracking · %1$d faces detected</item>
     </plurals>
+    <string name="prompt_voice_preparing">Preparing voice commands…</string>
+    <string name="prompt_voice_timeout">No voice-command result was received within 20 seconds, including phrase-set preparation. Check “System language” and “Voice language” in the robot’s Settings, then retry. This does not confirm that the language is unsupported.</string>
 </resources>

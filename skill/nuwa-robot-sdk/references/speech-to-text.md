@@ -1,69 +1,69 @@
-# 語音轉文字
+# Speech-to-text
 
-機器人收音，把人說的一段話轉成文字，交給你的 app。這是雲端辨識，機器人要連網。
+The robot listens, converts what a person says into text, and hands it to your app. This is cloud recognition, so the robot must be online.
 
-## 支援的方法
+## Supported methods
 
-下表是這個功能能用的全部方法。表外的方法（包括 SDK 裡看得到的 `startSpeech2Text(true)`、`startSpeech2Text(String)`、`startRecognize`、`setListenParameter`）不在支援範圍內，不應使用。
+The table below lists all the methods this feature can use. Methods outside the table (including `startSpeech2Text(true)`, `startSpeech2Text(String)`, `startRecognize` and `setListenParameter`, which are visible in the SDK) are out of scope and should not be used.
 
-| 要做的事 | Android（`NuwaRobotAPI`） | Unity（`Nuwa`） |
+| Task | Android (`NuwaRobotAPI`) | Unity (`Nuwa`) |
 |---|---|---|
-| 開始收音並轉成文字（不用先喊喚醒詞） | `startSpeech2Text(false)` | `Nuwa.startSpeech2Text(false)` |
-| 轉完（或失敗）的通知 | `VoiceEventListener.onSpeech2TextComplete(boolean isError, String result)` | 事件 `Nuwa.onSpeech2TextComplete`（`Action<bool, string>`） |
-| 從結果取出文字 | `VoiceResultJsonParser.parseVoiceResult(String json)` | `new Nuwa.NuwaVoiceRecognition(json).result` |
-| 停止收音 | `stopListen()` | `Nuwa.stopListen()` |
+| Start listening and convert to text (no wake word needed first) | `startSpeech2Text(false)` | `Nuwa.startSpeech2Text(false)` |
+| Notification when done (or failed) | `VoiceEventListener.onSpeech2TextComplete(boolean isError, String result)` | Event `Nuwa.onSpeech2TextComplete` (`Action<bool, string>`) |
+| Extract the text from the result | `VoiceResultJsonParser.parseVoiceResult(String json)` | `new Nuwa.NuwaVoiceRecognition(json).result` |
+| Stop listening | `stopListen()` | `Nuwa.stopListen()` |
 
 ## Android
 
-前提：已照 SKILL.md「快速上手：Android」建立 `mRobot`，而且已經收到 `onWikiServiceStart()`。
+Prerequisite: `mRobot` has been created as in SKILL.md "Quick start: Android", and `onWikiServiceStart()` has been received.
 
-### 說一段話，轉成文字
+### Say a sentence and convert it to text
 
-1. 註冊語音事件。整個 app 只能有一個語音事件監聽者，再註冊一次會蓋掉前一個。所以如果同一個 app 也要念話（見 `tts.md`），`onTTSComplete` 和下面的方法要寫在同一個 `VoiceEventCallback` 裡。
+1. Register the voice event listener. An app can have only one voice event listener; registering again replaces the previous one. So if the same app also speaks (see `tts.md`), put `onTTSComplete` and the methods below in the same `VoiceEventCallback`.
    ```java
    mRobot.registerVoiceEventListener(new VoiceEventCallback() {
        @Override
        public void onSpeech2TextComplete(boolean isError, String json) {
            if (isError) {
-               // 失敗時 json 不是 JSON，是一段錯誤字串，例如 "_VOICETIMEOUT_"
-               Log.w(TAG, "沒有轉出文字：" + json);
+               // On failure, json is not JSON but an error string, for example "_VOICETIMEOUT_"
+               Log.w(TAG, "No text was produced: " + json);
                return;
            }
            String text = VoiceResultJsonParser.parseVoiceResult(json);
-           // text 就是轉出來的文字
+           // text is the converted text
        }
    });
    ```
-2. 呼叫 `startSpeech2Text(false)`。這個方法會馬上返回，不會等說完。參數 `false` 的意思是不用先喊喚醒詞。
+2. Call `startSpeech2Text(false)`. The method returns immediately and does not wait for the person to finish speaking. The parameter `false` means no wake word is needed first.
    ```java
    mRobot.startSpeech2Text(false);
    ```
-3. 轉完時收到 `onSpeech2TextComplete(false, json)`，失敗時收到 `onSpeech2TextComplete(true, 錯誤字串)`。
+3. When conversion finishes you receive `onSpeech2TextComplete(false, json)`; on failure you receive `onSpeech2TextComplete(true, error string)`.
 
-### 沒人說話會怎樣
+### What happens when nobody speaks
 
-開始收音後約 12 秒內沒偵測到有人開始說話，會收到 `onSpeech2TextComplete(true, "_VOICETIMEOUT_")`。用電腦喇叭播放錄音時，偵測不到人聲。真人說話的成功流程見下一節。
+If no one starts speaking within about 12 seconds after listening starts, you receive `onSpeech2TextComplete(true, "_VOICETIMEOUT_")`. Playing a recording through a computer speaker is not detected as a human voice. The success flow with a real person speaking is in the next section.
 
-### 成功時的結果
+### Result on success
 
-成功時收到 `onSpeech2TextComplete(false, json)`，文字在 `json` 的 `result` 欄位。Android app 實際收到的例子：`{"result":"你好","x-trace-id":"…","engine":"Google Cloud","type":2,"class":"…GoogleASREngine$2","version":1}`。
+On success you receive `onSpeech2TextComplete(false, json)`, and the text is in the `result` field of `json`. An example actually received by an Android app: `{"result":"你好","x-trace-id":"…","engine":"Google Cloud","type":2,"class":"…GoogleASREngine$2","version":1}` (`你好` = "hello").
 
-- `VoiceResultJsonParser.parseVoiceResult(json)` 取不到時回傳空字串，並在 log 印出錯誤堆疊。
-- 轉出來是空字串時，舊版說明提到一種可能：機器人系統的時區跟所在地區不同。
+- When `VoiceResultJsonParser.parseVoiceResult(json)` cannot extract the text, it returns an empty string and prints an error stack trace in the log.
+- When the converted text is an empty string, the older documentation mentioned one possible cause: the robot system's time zone differs from the region it is in.
 
-### 停止
+### Stop
 
-想提早結束收音（例如按了取消、離開畫面）：
+To end listening early (for example when the user taps cancel or leaves the screen):
 
 ```java
 mRobot.stopListen();
 ```
 
-- 離開使用語音的畫面前，建議呼叫一次，避免機器人繼續收音。
+- Before leaving a screen that uses voice, we recommend calling it once so the robot does not keep listening.
 
 ## Unity
 
-前提：場景裡已經有 SKILL.md「快速上手：Unity」的 `NuwaBootstrap`。下面的例子在服務就緒後開始收音，轉完（或失敗）印 log。
+Prerequisite: the scene already has the `NuwaBootstrap` from SKILL.md "Quick start: Unity". The example below starts listening once the service is ready, and logs when conversion finishes (or fails).
 
 ```csharp
 using UnityEngine;
@@ -80,27 +80,27 @@ public class SpeechToTextSample : MonoBehaviour
         if (NuwaBootstrap.Ready && !started)
         {
             started = true;
-            Nuwa.startSpeech2Text(false); // false：不用先喊喚醒詞，直接開始收音
+            Nuwa.startSpeech2Text(false); // false: no wake word needed first, start listening directly
         }
     }
 
-    // 機器人的事件不在 Unity 主執行緒上送進來，先丟回主執行緒再處理
+    // Robot events do not arrive on the Unity main thread; post them back to the main thread first
     void OnSpeech2TextComplete(bool isError, string json)
     {
         NuwaBootstrap.RunOnMainThread(() =>
         {
             if (isError)
             {
-                // 失敗時 json 不是 JSON，是一段錯誤字串，例如 _VOICETIMEOUT_
-                Debug.LogWarning("沒有轉出文字：" + json);
+                // On failure, json is not JSON but an error string, for example _VOICETIMEOUT_
+                Debug.LogWarning("No text was produced: " + json);
                 return;
             }
             string text = new Nuwa.NuwaVoiceRecognition(json).result;
-            Debug.Log("聽到：" + text);
+            Debug.Log("Heard: " + text);
         });
     }
 
-    // 掛在按鈕上，想提早結束收音時呼叫
+    // Attach to a button; call it to end listening early
     public void StopListening()
     {
         if (NuwaBootstrap.Ready) Nuwa.stopListen();
@@ -108,14 +108,14 @@ public class SpeechToTextSample : MonoBehaviour
 }
 ```
 
-- Unity 的 `onSpeech2TextComplete` 把機器人回報的 `isError` 和字串原封不動轉出來，所以上面「沒人說話」一節的行為在 Unity 也一樣。
-- `NuwaVoiceRecognition` 只讀 JSON 裡的 `result` 欄位。如果 JSON 解析失敗，它會用 `Debug.LogError` 印錯誤並回傳空的結果。
-- 在 Unity Editor 裡執行時，這個功能**完全不會觸發任何事件**，只印 log（`Nuwa.startSpeech2Text(False);`）。要驗證必須裝到機器人上。
+- Unity's `onSpeech2TextComplete` passes the `isError` and the string reported by the robot through unchanged, so the behavior in "What happens when nobody speaks" above is the same in Unity.
+- `NuwaVoiceRecognition` reads only the `result` field in the JSON. If JSON parsing fails, it prints an error with `Debug.LogError` and returns an empty result.
+- When running in the Unity Editor, this feature **triggers no events at all** and only prints a log (`Nuwa.startSpeech2Text(False);`). To verify it you must install the app on the robot.
 
-## 限制與已知狀況
+## Limitations and known behavior
 
-- **要連網**：這是雲端辨識。
-- **要等服務就緒**：建議在收到 `onWikiServiceStart()` 之後才呼叫 `startSpeech2Text`。
-- **不能指定辨識語言**：設語言的 `setListenParameter` 不在支援範圍內。
-- **重新開始收音**：建議先呼叫 `stopListen()`。
-- **和「聽指令」同時用**：建議在收到結果或呼叫 `stopListen()` 之後，再開始另一種收音。
+- **Needs a network connection**: this is cloud recognition.
+- **Wait for the service to be ready**: it is recommended to call `startSpeech2Text` only after `onWikiServiceStart()` is received.
+- **The recognition language cannot be specified**: `setListenParameter`, which sets the language, is out of scope.
+- **Restarting listening**: it is recommended to call `stopListen()` first.
+- **Using it together with voice commands**: it is recommended to start the other listening mode only after a result is received or `stopListen()` has been called.

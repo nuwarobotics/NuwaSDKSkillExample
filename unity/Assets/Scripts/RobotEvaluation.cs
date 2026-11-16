@@ -12,7 +12,7 @@ public class RobotEvaluation : MonoBehaviour
     volatile bool running;
     volatile int generation;
     int task;
-    bool ttsComplete, ttsError, motionComplete, headTapped, grammarComplete, voiceComplete;
+    bool ttsComplete, ttsError, motionComplete, headTapped, grammarComplete, voiceComplete, voiceTimedOut;
     bool ledOwned, sensorOwned, faceShown;
     string motionFailure, voiceResult, voiceFailure;
     float motionStoppedAt = -1;
@@ -62,7 +62,7 @@ public class RobotEvaluation : MonoBehaviour
     {
         if(running || !isActiveAndEnabled) return;
         ++generation; running=true; task=0;
-        ttsComplete=ttsError=motionComplete=headTapped=grammarComplete=voiceComplete=false;
+        ttsComplete=ttsError=motionComplete=headTapped=grammarComplete=voiceComplete=voiceTimedOut=false;
         motionFailure=voiceResult=voiceFailure=null; motionStoppedAt=-1;
         origin=Time.realtimeSinceStartup; SetCaption("caption_wait");
         Debug.Log("NUWA_RUN START generation="+generation+" mode="+(voiceOnly?"asr":"full"));
@@ -138,13 +138,13 @@ public class RobotEvaluation : MonoBehaviour
         Nuwa.releaseSensor(1); sensorOwned=false;
 
         yield return RunVoiceCommand();
-        Finish();
+        Finish(voiceTimedOut?"caption6_timeout":"caption_finished");
     }
 
     IEnumerator RunVoiceOnly()
     {
         yield return RunVoiceCommand();
-        Finish();
+        Finish(voiceTimedOut?"caption6_timeout":"caption_finished");
     }
 
     IEnumerator RunVoiceCommand()
@@ -161,14 +161,15 @@ public class RobotEvaluation : MonoBehaviour
             SetCaption("caption6_listen");
             yield return Until(()=>voiceComplete,Mathf.Max(0,voiceDeadline-Time.realtimeSinceStartup));
         }
+        voiceTimedOut=!voiceComplete;   // no result in 20 s (grammar included): cause unknown, so only a troubleshooting hint
         Mark(6,voiceComplete && SampleLocalization.MatchesGreeting(voiceResult,phrases) && voiceFailure==null?"done":"skip",
             voiceFailure??(voiceComplete?"locale="+SampleLocalization.SystemLocaleTag+" result="+voiceResult:"20秒逾時（含文法建立）"));
         task=7; Nuwa.stopListen();
     }
-    void Finish()
+    void Finish(string finalCaption="caption_finished")
     {
         running=false; ++generation;
-        task=7; SetCaption("caption_finished");
+        task=7; SetCaption(finalCaption);
         Debug.Log("NUWA_RUN COMPLETE awake_elapsed_s="+(Time.realtimeSinceStartup-origin).ToString("F3"));
     }
     void TtsEnded(bool error) { Post(()=> { if(task==1) { ttsComplete=true; ttsError=error; } }); }

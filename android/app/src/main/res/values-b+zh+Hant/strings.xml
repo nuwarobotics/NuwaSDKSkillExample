@@ -149,4 +149,6 @@
     <plurals name="camera_tracking_faces">
         <item quantity="other">追蹤中 · 偵測到 %1$d 張臉</item>
     </plurals>
+    <string name="prompt_voice_preparing">正在準備語音指令…</string>
+    <string name="prompt_voice_timeout">語音指令在 20 秒內未收到結果（包含指令集準備時間）。請檢查機器人設定中的「系統語言」與「語音語言」，再重新執行。此結果無法確認是否為語言不支援。</string>
 </resources>

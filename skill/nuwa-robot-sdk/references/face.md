@@ -1,51 +1,51 @@
-# 表情臉（臉、臉部動畫、嘴型）
+# Expression face (show, hide, facial animation, mouth shapes)
 
-讓機器人螢幕上的臉出現或消失、播臉部動畫、讓嘴巴動（說話時嘴巴不會自己動，要自己開關，見「嘴型」）。
+Make the face on the robot's screen appear or disappear, play face animations, and move the mouth. The mouth does not move by itself while the robot speaks; you open and close it yourself (see "Mouth movement").
 
-## 支援的方法
+## Supported methods
 
-下表是這個功能能用的全部方法。表外的方法不在支援範圍內，不應使用。
+The table below lists every method this feature supports. Methods not in the table are out of scope and should not be used.
 
-| 要做的事 | Android | Unity（`Nuwa`） |
+| What you want to do | Android | Unity (`Nuwa`) |
 |---|---|---|
-| 確認臉的服務已連上 | `mRobot.UnityFaceManager().isServiceConnected()` | （Unity 沒有） |
-| 顯示臉 | `mRobot.UnityFaceManager().showFace()` | `Nuwa.ShowFace()` |
-| 隱藏臉 | `mRobot.UnityFaceManager().hideFace()` | `Nuwa.HideFace()` |
-| 播臉部動畫，並在播完時通知 | `mRobot.UnityFaceManager().playMotion(String json, IonCompleteListener listener)` | `Nuwa.PlayMotion(string motionName)` |
-| 臉部動畫播完的通知 | `IonCompleteListener.onComplete(String)` | 事件 `Nuwa.onFacePlayMotionComplete`（`Action<bool>`） |
-| 嘴巴開始動 | `mRobot.mouthOn(long speed)` | `Nuwa.MouthOn()` |
-| 嘴巴停止 | `mRobot.mouthOff()` | `Nuwa.MouthOff()` |
-| 嘴巴帶情緒地動 | `mRobot.mouthEmotionOn(long moveSpeed, int mouthOnType)` | （Unity 沒有） |
+| Check that the face service is connected | `mRobot.UnityFaceManager().isServiceConnected()` | (not available in Unity) |
+| Show the face | `mRobot.UnityFaceManager().showFace()` | `Nuwa.ShowFace()` |
+| Hide the face | `mRobot.UnityFaceManager().hideFace()` | `Nuwa.HideFace()` |
+| Play a face animation and get notified when it finishes | `mRobot.UnityFaceManager().playMotion(String json, IonCompleteListener listener)` | `Nuwa.PlayMotion(string motionName)` |
+| Notification that a face animation finished | `IonCompleteListener.onComplete(String)` | Event `Nuwa.onFacePlayMotionComplete` (`Action<bool>`) |
+| Start moving the mouth | `mRobot.mouthOn(long speed)` | `Nuwa.MouthOn()` |
+| Stop the mouth | `mRobot.mouthOff()` | `Nuwa.MouthOff()` |
+| Move the mouth with an emotion | `mRobot.mouthEmotionOn(long moveSpeed, int mouthOnType)` | (not available in Unity) |
 
-SDK 裡有改臉的大小和位置的方法（`changeWindowSizeAndPosition`），但不在支援範圍內，不應使用。
+The SDK has a method that changes the face's size and position (`changeWindowSizeAndPosition`), but it is out of scope and should not be used.
 
-## 臉部動畫名稱
+## Face animation names
 
-`playMotion` 的動畫名稱要自己指定，SDK 沒有附名稱清單。下面兩個名稱是範例裡出現過的：
+You must specify the animation name for `playMotion` yourself; the SDK ships no list of names. These two names appear in examples:
 
-- `001_A1_TFaceL`：播得出來，播完收到 `onComplete`，參數就是這個名稱。本文件的例子用這個。
-- `J2_Hug`：Android SDK 註解裡 `playMotion` 的範例名稱。等 8 秒都沒有收到 `onComplete`，跟不存在的名稱一樣，不建議使用。
+- `001_A1_TFaceL`: plays, and `onComplete` is received when it finishes, with this name as the argument. The examples in this document use it.
+- `J2_Hug`: the example name for `playMotion` in the Android SDK comments. No `onComplete` arrives even after waiting 8 seconds, the same as a name that does not exist, so it is not recommended to use it.
 
-`playFaceAnimation` 不列入支援。NB3 上試過的名稱都沒有反應：`playFaceAnimation("001_A1_TFaceL")`、`playFaceAnimation("666_RE_Bye")` 臉都沒有變化，同一個 `001_A1_TFaceL` 用 `playMotion` 就播得出來。
+`playFaceAnimation` is not supported. Every name tried on NB3 had no effect: with `playFaceAnimation("001_A1_TFaceL")` and `playFaceAnimation("666_RE_Bye")` the face did not change, while the same `001_A1_TFaceL` plays with `playMotion`.
 
 ## Android
 
-前提：已照 SKILL.md「快速上手：Android」建立 `mRobot`，而且已經收到 `onWikiServiceStart()`。
+Prerequisite: `mRobot` has been created as in SKILL.md "Quick start: Android", and `onWikiServiceStart()` has been received.
 
-### 顯示臉：要等臉的服務連上
+### Showing the face: wait for the face service to connect
 
-呼叫 `showFace()` 前，先查 `isServiceConnected()`，回傳 true 再呼叫。臉的服務是另一個獨立的連線，比 `onWikiServiceStart()` 晚一點才連上；連上之前呼叫 `showFace()`，指令不會執行，也不會回報錯誤，臉不會出現。
+Before calling `showFace()`, check `isServiceConnected()` and call only when it returns true. The face service is a separate connection that comes up a little later than `onWikiServiceStart()`. If you call `showFace()` before it is connected, the command is not executed, no error is reported, and the face does not appear.
 
-下面的寫法每 50 ms 查一次、最多查 2 秒，不會卡住主執行緒：
+The approach below checks every 50 ms for at most 2 seconds without blocking the main thread:
 
-需要的 import：`android.os.Handler`、`android.os.Looper`、`android.util.Log`。
+Required imports: `android.os.Handler`, `android.os.Looper`, `android.util.Log`.
 
 ```java
 private final Handler handler = new Handler(Looper.getMainLooper());
 
 void showFaceWhenReady(final int triesLeft) {
     if (mRobot.UnityFaceManager().isServiceConnected()) {
-        mRobot.UnityFaceManager().showFace();   // 這個呼叫有出現臉
+        mRobot.UnityFaceManager().showFace();   // the face appeared with this call
     } else if (triesLeft > 0) {
         handler.postDelayed(new Runnable() {
             @Override
@@ -54,70 +54,70 @@ void showFaceWhenReady(final int triesLeft) {
             }
         }, 50);
     } else {
-        // 按返回鍵離開後馬上再打開 app，同一個程序裡第二次建立 SDK，臉的服務一直連不上。見 SKILL.md「快速上手：Android」第 4 步
-        Log.w("MyApp", "臉的服務一直沒有連上");
+        // After leaving with the back key and reopening the app right away, the SDK is created a second time in the same process and the face service never connects. See SKILL.md "Quick start: Android" step 4
+        Log.w("MyApp", "The face service never connected");
     }
 }
 
-// 在 onWikiServiceStart() 裡呼叫
+// Call this from onWikiServiceStart()
 showFaceWhenReady(40);
 ```
 
-- 要設次數上限，因為機器人不支援這套臉控制時，`isServiceConnected()` 會一直回傳 false。
-- `isServiceConnected()` 的 50 ms 輪詢間隔和 2 秒上限是建議值，不是量出來的門檻。
+- Set a retry limit, because on a robot that does not support this face control, `isServiceConnected()` always returns false.
+- The 50 ms polling interval and the 2-second limit for `isServiceConnected()` are recommended values, not measured thresholds.
 
-### 隱藏臉
+### Hiding the face
 
 ```java
 mRobot.UnityFaceManager().hideFace();
 ```
 
-隱藏後會直接露出你的 app 畫面。
+After hiding, your app's screen is shown directly.
 
-### 播臉部動畫，播完再做下一件事
+### Playing a face animation, then doing the next thing
 
-需要的 import：`com.nuwarobotics.service.facecontrol.IonCompleteListener`（用到嘴型的 `MouthOnType` 時，再加 `com.nuwarobotics.service.facecontrol.UnityFaceManager`）。
+Required import: `com.nuwarobotics.service.facecontrol.IonCompleteListener` (when you use `MouthOnType` for mouth movement, also add `com.nuwarobotics.service.facecontrol.UnityFaceManager`).
 
 ```java
 mRobot.UnityFaceManager().playMotion("001_A1_TFaceL", new IonCompleteListener.Stub() {
     @Override
     public void onComplete(String s) {
-        // 臉部動畫播完。這個回呼不在主執行緒上，要改畫面時先切回主執行緒
+        // The face animation finished. This callback is not on the main thread; switch back to the main thread before changing the UI
     }
 });
 ```
 
-- 臉的服務還沒連上時呼叫，指令會被丟掉，`onComplete` 也不會被呼叫。
-- 動畫名稱不存在時：不會播動畫，也不會收到 `onComplete`（等 8 秒），沒有任何錯誤通知。所以建議自己設逾時，不要一直等 `onComplete`。
-- `onComplete` 不在主執行緒上送進來（在 SDK 的背景執行緒上）。
-- 播完還要顯示臉時，建議再呼叫一次 `showFace()`，因為播完後約 1 秒，臉會自己收起來、露出 app 畫面；名稱不存在（`J2_Hug`）時也一樣，呼叫後不久就收起來。
-- Unity 的 `Nuwa.PlayMotion` 播完後臉留著。
+- If you call it before the face service is connected, the command is dropped and `onComplete` is never called.
+- If the animation name does not exist: no animation plays and `onComplete` is never received (checked for 8 seconds), with no error notification. So it is recommended to set your own timeout instead of waiting on `onComplete` indefinitely.
+- `onComplete` is delivered off the main thread (on an SDK background thread).
+- If you still want the face shown after the animation finishes, it is recommended to call `showFace()` again, because about 1 second after it finishes the face retracts by itself and reveals the app screen; with a name that does not exist (`J2_Hug`) it is the same, and the face retracts shortly after the call.
+- In Unity, the face stays after `Nuwa.PlayMotion` finishes.
 
-### 嘴型
+### Mouth movement
 
 ```java
-mRobot.mouthOn(100);    // 嘴巴開始動，數字越小動得越快
+mRobot.mouthOn(100);    // the mouth starts moving; the smaller the number, the faster it moves
 // ...
-mRobot.mouthOff();      // 嘴巴停止
+mRobot.mouthOff();      // the mouth stops
 ```
 
-- `speed` 是換下一張嘴型圖的間隔（毫秒）。SDK 註解建議 50（最快）到 100（最慢）。
-- 念完一句話後要自己關嘴：在 `onTTSComplete` 裡呼叫 `mouthOff()`（做法見 tts.md）。嘴巴會一直動到你呼叫 `mouthOff()`，念完一句話也不會自己停。
-- 呼叫 `startTTS` 時系統不會自己讓嘴巴動，臉顯示著也一樣。要嘴巴動，得自己呼叫 `mouthOn`。
+- `speed` is the interval (in milliseconds) between mouth images. The SDK comment recommends 50 (fastest) to 100 (slowest).
+- After a sentence is spoken, close the mouth yourself: call `mouthOff()` in `onTTSComplete` (see tts.md for how). The mouth keeps moving until you call `mouthOff()`; it does not stop by itself when a sentence ends.
+- When you call `startTTS`, the system does not move the mouth by itself, even when the face is shown. To move the mouth, call `mouthOn` yourself.
 
-帶情緒的嘴型：
+Mouth movement with an emotion:
 
 ```java
 mRobot.mouthEmotionOn(100, UnityFaceManager.MouthOnType.joy.getId());
 ```
 
-`MouthOnType` 的值是：`off`(0)、`peace_a`(1)、`peace_b`(2)、`joy`(3)、`sadness`(4)、`anger`(5)、`fear`(6)、`disgust`(7)、`surprise`(8)。`joy`(3) 眼睛會瞇起來、嘴型跟一般說話不同；`off`(0) 不會關嘴，嘴巴照樣在動，要關嘴應呼叫 `mouthOff()`。
+The `MouthOnType` values are: `off`(0), `peace_a`(1), `peace_b`(2), `joy`(3), `sadness`(4), `anger`(5), `fear`(6), `disgust`(7), `surprise`(8). With `joy`(3) the eyes squint and the mouth shape differs from ordinary speech; `off`(0) does not close the mouth, which keeps moving, so call `mouthOff()` to close it.
 
 ## Unity
 
-前提：場景裡已經有 SKILL.md「快速上手：Unity」的 `NuwaBootstrap`。下面的例子在服務就緒後顯示臉、播一個臉部動畫，動畫播完後讓嘴巴動著念一句話，念完關嘴。
+Prerequisite: the scene already has the `NuwaBootstrap` from SKILL.md "Quick start: Unity". The example below shows the face and plays a face animation once the service is ready; after the animation finishes, it moves the mouth while speaking a sentence, then closes the mouth when done.
 
-這一節的方法裡，`Nuwa.ShowFace()`、`Nuwa.HideFace()`、`Nuwa.PlayMotion` 以外的寫法依 SDK 原始碼。
+In this section, usages other than `Nuwa.ShowFace()`, `Nuwa.HideFace()`, and `Nuwa.PlayMotion` follow the SDK source code.
 
 ```csharp
 using System.Collections;
@@ -126,7 +126,7 @@ using UnityEngine;
 public class ShowFaceExample : MonoBehaviour
 {
     [SerializeField] string faceMotionName = "001_A1_TFaceL";
-    [SerializeField] string sentence = "你好，很高興認識你";
+    [SerializeField] string sentence = "你好，很高興認識你";   // spoken text, kept in Chinese: "Hello, nice to meet you"
 
     void OnEnable()
     {
@@ -144,15 +144,15 @@ public class ShowFaceExample : MonoBehaviour
     {
         while (!NuwaBootstrap.Ready) yield return null;
 
-        // 表情臉服務比服務就緒晚一點才連上，太早呼叫的指令不會執行，也不會回報錯誤。
-        // NB3 上就緒後馬上呼叫也出現了臉；多等 0.5 秒當保險。
+        // The face service connects a little later than service-ready. A command sent too early is not executed and reports no error.
+        // On NB3 the face also appeared when called right after ready; waiting 0.5 seconds is a safeguard.
         yield return new WaitForSeconds(0.5f);
 
         Nuwa.ShowFace();
         Nuwa.PlayMotion(faceMotionName);
     }
 
-    // 參數名稱雖然叫 isError，但播完時固定送 true，不代表出錯
+    // Despite the parameter name isError, it is always true when playback finishes and does not mean an error
     void OnFaceMotionComplete(bool isError)
     {
         NuwaBootstrap.RunOnMainThread(() =>
@@ -169,22 +169,22 @@ public class ShowFaceExample : MonoBehaviour
 }
 ```
 
-Unity 的注意事項：
+Notes for Unity:
 
-- **在 `NuwaBootstrap.Ready` 之後多等一小段時間，再呼叫 `Nuwa.ShowFace()`**，例子裡等 0.5 秒。Unity 沒有 `isServiceConnected` 的對應方法，也沒有「臉已就緒」的事件。`NuwaBootstrap.Ready` 之後馬上呼叫 `Nuwa.ShowFace()` 也出現過臉，0.5 秒是保險用的。若發現臉沒出現，建議再呼叫一次 `Nuwa.ShowFace()`。
-- **`Nuwa.ShowFace()` 不只是顯示，還會把臉縮成 716×420、放在座標 (250, 150)**。NB3 上看到的臉是一個縮小的黑色方框，周圍露出 app 原本的畫面，不是全螢幕。要全螢幕的臉，Unity 套件沒有支援的方法。`Nuwa.HideFace()` 則會先把臉設回 1024×600 再隱藏。NB3 的螢幕是 1024×600。
-- **離開前應呼叫 `Nuwa.HideFace()`**：用 `Nuwa.ExitGame()` 或自己的離開按鈕結束時，先呼叫它，把縮小的臉設回 1024×600 再隱藏。按 HOME 鍵時呼叫已經沒有作用，見 SKILL.md「離開 app 前的收尾規則」。
-- **臉被縮小後離開 app**：回到首頁時系統會自己恢復成全螢幕。
-- **`Nuwa.PlayMotion` 只播臉部動畫，不會讓身體動。** 套件的程式註解寫「Play Face Animation and Robot Motion」，依原始碼實際只送到表情臉。要讓身體動請用 motion.md 的 `Nuwa.motionPlay`。
-- **`onFacePlayMotionComplete` 的參數固定是 `true`**，不代表出錯，不能用來判斷成功或失敗。名稱不存在時臉不會變，也不會收到這個事件（`J2_Hug`，等 8 秒以上）。臉的服務還沒連上時呼叫 `Nuwa.PlayMotion`，這個事件不會觸發，依賴它的流程會卡住。
-- **`Nuwa.MouthOn()` 的速度固定是 100**，不能調。
-- **Unity 沒有帶情緒的嘴型、也沒有依名稱播臉部動畫的方法。** 舊版 Unity 套件裡的 `Nuwa.mouthEmotionOn`、`Nuwa.playFaceAnimation`、`Nuwa.playTTSmotion` 只在遠端控制模式下才會動作，本包附帶的 Unity 套件已拿掉。
-- 在 Unity Editor 裡執行時，`ShowFace`、`HideFace`、`PlayMotion`、`MouthOn`、`MouthOff` 都只印 log，不會有臉；`onFacePlayMotionComplete` 在 Editor 不會觸發，所以上面的例子在 Editor 裡不會走到念話那一步。
+- **After `NuwaBootstrap.Ready`, wait a short time before calling `Nuwa.ShowFace()`**; the example waits 0.5 seconds. Unity has no equivalent of `isServiceConnected` and no "face ready" event. Calling `Nuwa.ShowFace()` right after `NuwaBootstrap.Ready` has also shown the face; the 0.5 seconds is a safeguard. If the face does not appear, it is recommended to call `Nuwa.ShowFace()` again.
+- **`Nuwa.ShowFace()` does more than show: it also shrinks the face to 716x420 and places it at coordinates (250, 150).** On NB3 the face appears as a small black box with the app's own screen visible around it, not full screen. The Unity package has no supported method for a full-screen face. `Nuwa.HideFace()` sets the face back to 1024x600 first and then hides it. The NB3 screen is 1024x600.
+- **Call `Nuwa.HideFace()` before leaving**: when exiting with `Nuwa.ExitGame()` or your own exit button, call it first so the shrunken face is set back to 1024x600 and then hidden. Calling it on the HOME key no longer has any effect; see SKILL.md "Cleanup rules before leaving the app".
+- **Leaving the app with the face shrunk**: when the robot returns to the home screen, the system restores full screen by itself.
+- **`Nuwa.PlayMotion` plays only the face animation and does not move the body.** The package's code comment says "Play Face Animation and Robot Motion", but according to the source it is sent only to the face. To move the body, use `Nuwa.motionPlay` from motion.md.
+- **The argument of `onFacePlayMotionComplete` is always `true`**; it does not mean an error and cannot be used to tell success from failure. If the name does not exist, the face does not change and this event is not received (`J2_Hug`, waited more than 8 seconds). If you call `Nuwa.PlayMotion` before the face service is connected, this event does not fire, and any flow that depends on it gets stuck.
+- **The speed of `Nuwa.MouthOn()` is fixed at 100** and cannot be changed.
+- **Unity has no emotional mouth movement and no way to play a face animation by name.** In older Unity packages, `Nuwa.mouthEmotionOn`, `Nuwa.playFaceAnimation`, and `Nuwa.playTTSmotion` only worked in remote-control mode; the Unity package bundled with this repo has removed them.
+- In the Unity Editor, `ShowFace`, `HideFace`, `PlayMotion`, `MouthOn`, and `MouthOff` only print a log and no face appears; `onFacePlayMotionComplete` does not fire in the Editor, so the example above does not reach the speaking step in the Editor.
 
-## 限制與已知狀況
+## Limitations and known behavior
 
-- **要等臉的服務連上**：連上前呼叫 `showFace()`，指令不會執行，也不會回報錯誤（見「顯示臉」）。同樣的丟失方式也適用於這個功能的其他指令（播動畫、嘴型）。
-- **臉的大小和位置**：支援範圍內沒有調整方法。Unity 的 `ShowFace` 會自己縮小臉，見 Unity 一節。
-- **臉被縮小後離開 app**：回到首頁時系統會自己恢復全螢幕，見 Unity 一節。
-- **機型**：不支援這套臉控制的機器人上，`isServiceConnected()` 會一直是 false，指令全部無效。
-- **嘴型和說話不會自動同步**：`mouthOn` 與 `startTTS` 要分開呼叫、自己配對開關（念完後嘴巴不會自己停，見「嘴型」）。
+- **Wait for the face service to connect**: a `showFace()` call before it connects is not executed and reports no error (see "Showing the face: wait for the face service to connect"). Other commands in this feature (playing animations, mouth movement) are dropped in the same way.
+- **Face size and position**: the supported scope has no method to adjust them. Unity's `ShowFace` shrinks the face by itself; see the Unity section.
+- **Leaving the app with the face shrunk**: when the robot returns to the home screen, the system restores full screen by itself; see the Unity section.
+- **Robot model**: on a robot that does not support this face control, `isServiceConnected()` is always false and all commands have no effect.
+- **Mouth movement and speech are not synchronized automatically**: call `mouthOn` and `startTTS` separately and pair their on and off yourself (the mouth does not stop by itself after speaking; see "Mouth movement").

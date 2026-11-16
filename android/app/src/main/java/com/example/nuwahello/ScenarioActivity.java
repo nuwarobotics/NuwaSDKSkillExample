@@ -14,7 +14,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -42,6 +41,8 @@ public class ScenarioActivity extends AppCompatActivity {
     private final String[] keys = {"dialogue", "toy", "move", "fixed", "camera"};
     private static final int[] DESCRIPTION_RES = {R.string.desc_dialogue, R.string.desc_toy, R.string.desc_move, R.string.desc_fixed, R.string.desc_camera};
     private NuwaRobotAPI robot;
+    private boolean migratingLocale;
+    private android.os.LocaleList activityLocales;
     private boolean ready, receivedReady, foreground, running, ledHeld, sensorHeld;
     private boolean faceShown, wheelsUnlocked, motionStarted, stopRequested;
     private int selected, round, sequence, touchIndex, expectedPart, expectedTask, activeTask = -1;
@@ -56,7 +57,7 @@ public class ScenarioActivity extends AppCompatActivity {
     private TextView status, title, subtitle, prompt, lastResult, history;
     private Button start, stop, next, yes, no, skip;
     private LinearLayout observedRow;
-    private Spinner loopMode, gapMode, languageSpinner;
+    private Spinner loopMode, gapMode;
     private Resources englishRes, spokenRes;
     private Msg voicePrompt;
     private CheckBox movementConsent;
@@ -65,6 +66,16 @@ public class ScenarioActivity extends AppCompatActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // Older builds stored a per-app language. Clear it before the SDK is created: clearing recreates this
+        // Activity, and a second NuwaRobotAPI in the same process leaves the face service disconnected.
+        if (!AppCompatDelegate.getApplicationLocales().isEmpty()) {
+            migratingLocale = true;
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());
+            // If the saved locale equals the system locale the system may not recreate us; recreate ourselves.
+            getWindow().getDecorView().postDelayed(() -> { if (!isDestroyed() && !isFinishing()) recreate(); }, 500);
+            return;
+        }
+        activityLocales = getResources().getConfiguration().getLocales();
         launchElapsed = SystemClock.elapsedRealtime();
         englishRes = Msg.resourcesFor(this, Locale.ENGLISH);
         // The robot speaks in its own system language, so spoken sentences follow it, not the app language.
@@ -165,7 +176,7 @@ public class ScenarioActivity extends AppCompatActivity {
                 if (!phase.equals("grammar")) return;
                 if (error) { mark(6, "skip", "callback", t(R.string.detail_grammar_failed, info)); finishRound(); }
                 else {
-                    phase = "local"; setPrompt(voicePrompt);
+                    phase = "local"; setPrompt(voicePrompt); // listening starts only after grammar is ready
                     command("startMixUnderstand", () -> robot.startMixUnderstand());
                 }
             }); }
@@ -189,18 +200,6 @@ public class ScenarioActivity extends AppCompatActivity {
         TextView brand = text(getString(R.string.brand), 22, Color.rgb(25,42,70)); brand.setTypeface(null, Typeface.BOLD);
         top.addView(brand, new LinearLayout.LayoutParams(0, dp(35), 1));
         status = text(getString(R.string.status_preparing), 14, Color.rgb(44,99,130)); top.addView(status);
-        TextView languageLabel = new TextView(this); languageLabel.setText(R.string.language_label);
-        languageLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.language_label_text_size));
-        languageLabel.setTextColor(getColor(R.color.language_label_text));
-        int labelPadding = getResources().getDimensionPixelSize(R.dimen.language_label_padding);
-        languageLabel.setPadding(labelPadding, 0, labelPadding, 0); top.addView(languageLabel);
-        languageSpinner = spinner(R.array.language_names);
-        languageSpinner.setSelection(VoiceGreetings.Lang.of(currentLocale()).ordinal(), false);
-        languageSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) { applyLanguage(position); }
-            @Override public void onNothingSelected(AdapterView<?> parent) { }
-        });
-        top.addView(languageSpinner, new LinearLayout.LayoutParams(getResources().getDimensionPixelSize(R.dimen.language_spinner_width), -2));
         root.addView(top);
         LinearLayout tabsRow = row();
         for (int i=0;i<NAME_RES.length;i++) {
@@ -260,20 +259,6 @@ public class ScenarioActivity extends AppCompatActivity {
 
     /** Robot system language; Locale.getDefault() would return the app language once a per-app locale is set. */
     private static Locale systemLocale() { return Resources.getSystem().getConfiguration().getLocales().get(0); }
-    private Locale currentLocale() { return getResources().getConfiguration().getLocales().get(0); }
-    private void applyLanguage(int position) {
-        VoiceGreetings.Lang lang=VoiceGreetings.Lang.values()[position];
-        if(lang==VoiceGreetings.Lang.of(currentLocale())) return;
-        event("language",lang.tag);
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang.tag));
-        // Letting the activity recreate would release the SDK and build a new NuwaRobotAPI in the same
-        // process, which the skill warns leaves the face service disconnected. Restart the process instead.
-        stopCurrent(t(R.string.reason_leave),true);
-        if(robot!=null) { robot.release(); robot=null; }
-        Intent launch=getPackageManager().getLaunchIntentForPackage(getPackageName());
-        startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
-        android.os.Process.killProcess(android.os.Process.myPid());
-    }
     private void renderSelection() {
         title.setText(NAME_RES[selected]); subtitle.setText(DESCRIPTION_RES[selected]);
         for(int i=0;i<tabs.size();i++) tabs.get(i).setTextColor(i==selected?Color.rgb(20,99,170):Color.rgb(84,99,122));
@@ -525,7 +510,7 @@ public class ScenarioActivity extends AppCompatActivity {
         VoiceGreetings.Lang robotLang=VoiceGreetings.Lang.of(systemLocale());
         String[] phrases=robotLang.phrases();
         voicePrompt=t(R.string.prompt_voice_say,robotLang.tag,phrases[0],phrases[1]);
-        setPrompt(voicePrompt);
+        setPrompt(R.string.prompt_voice_preparing);
         onLocalResult=text-> {
             cancelTimeout();
             boolean matched=VoiceGreetings.matches(text,phrases);
@@ -533,8 +518,9 @@ public class ScenarioActivity extends AppCompatActivity {
             mark(6,matched?"done":"skip","callback","result="+text); finishRound();
         };
         SimpleGrammarData data=new SimpleGrammarData(robotLang.grammarName); data.addSlot(phrases); data.updateBody();
-        event("voice_grammar","system_locale="+robotLang.tag+" grammar="+robotLang.grammarName+" phrases="+String.join("|",phrases));
-        arm(20000,()-> { mark(6,"skip","timeout",t(R.string.detail_voice_timeout)); finishRound(); });
+        event("voice_grammar","system_tag="+systemLocale().toLanguageTag()+" phrase_tag="+robotLang.tag+" grammar="+robotLang.grammarName+" phrases="+String.join("|",phrases));
+        // One 20 s deadline covers grammar preparation and recognition; the cause is unknown, so only a hint is shown.
+        arm(20000,()-> { mark(6,"skip","timeout",t(R.string.detail_voice_timeout)); finishRound(R.string.prompt_voice_timeout); });
         command("createGrammar "+robotLang.grammarName,()->robot.createGrammar(data.grammar,data.body));
     }
 
@@ -554,14 +540,16 @@ public class ScenarioActivity extends AppCompatActivity {
         if(hadRun) event("cancel",reason.logged);
         phase="idle"; if(disableLoop) loopMode.setSelection(0); setPrompt(R.string.prompt_stopped,reason);
     }
-    private void finishRound() {
+    private void finishRound() { finishRound(0); }
+    /** A non-zero holdPrompt stays on screen and stops the loop so the user can read it. */
+    private void finishRound(int holdPrompt) {
         boolean movementFinished=selected==2;
         if(movementFinished) movementConsent.setChecked(false);
         steps.removeCallbacksAndMessages(null); ++generation; phase="cleanup"; cleanup();
         event("end",roundFailed?"contains failure":"round finished");
         running=false; phase="idle"; observedRow.setVisibility(View.GONE);
-        setPrompt(movementFinished?R.string.prompt_move_round_done:R.string.prompt_round_done);
-        if(roundFailed) { loopMode.setSelection(0); return; }
+        setPrompt(holdPrompt!=0?holdPrompt:movementFinished?R.string.prompt_move_round_done:R.string.prompt_round_done);
+        if(roundFailed || holdPrompt!=0) { loopMode.setSelection(0); return; }
         int loop=loopMode.getSelectedItemPosition();
         if(loop==0 || !foreground) return;
         if(loop==2) { selected=(selected+1)%3; renderSelection(); }
@@ -582,17 +570,28 @@ public class ScenarioActivity extends AppCompatActivity {
             if(foreground) health.postDelayed(this,250);
         }
     };
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        // During the old-locale migration the SDK is not created yet; the delayed recreate() in onCreate finishes it.
+        if (migratingLocale || robot == null || isFinishing()) return;
+        if (activityLocales != null && !activityLocales.equals(config.getLocales())) {
+            event("locale_changed", "finishing; reopen the app to use the new language");
+            finish(); // onPause cleans up; onDestroy releases the SDK and ends the process
+        }
+    }
     @Override protected void onResume() {
-        super.onResume(); foreground=true;
+        super.onResume(); if(migratingLocale) return; foreground=true;
         if(robot!=null) ready=robot.isKiWiServiceReady();
         health.removeCallbacksAndMessages(null); health.post(monitor);
     }
     @Override protected void onPause() {
+        if(migratingLocale) { super.onPause(); return; }
         stopCurrent(t(R.string.reason_leave),true); foreground=false; movementConsent.setChecked(false);
         health.removeCallbacksAndMessages(null); event("home_or_pause","wall_ms="+System.currentTimeMillis()); super.onPause();
     }
     @Override protected void onDestroy() {
         steps.removeCallbacksAndMessages(null); health.removeCallbacksAndMessages(null); ui.removeCallbacksAndMessages(null);
+        if(migratingLocale) { super.onDestroy(); return; }
         if(robot!=null) robot.release(); super.onDestroy();
         if(isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
     }

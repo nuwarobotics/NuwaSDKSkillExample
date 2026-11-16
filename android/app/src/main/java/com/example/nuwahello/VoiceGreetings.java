@@ -6,7 +6,6 @@ import java.util.Locale;
 public final class VoiceGreetings {
     private VoiceGreetings() {}
 
-    /** Declaration order is the order of the in-app language menu. */
     public enum Lang {
         EN("en", "greetingen", "good morning", "how are you"),
         ZH_TW("zh-TW", "greetingtw", "早安", "你好嗎"),

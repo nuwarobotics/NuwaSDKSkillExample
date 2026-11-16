@@ -4,7 +4,16 @@
 
 この repo は、NUWA ロボット向けのアプリを作る開発者のためのものです。NUWA はロボットのブランドで、この repo が対象とする機種は NB3 と NB2 です。ロボット本体が Android 端末です。
 
-repo には Android のサンプルアプリと Unity のサンプルアプリが入っており、ロボットに話させる、動かす、LED を光らせる、タッチに反応させる、音声コマンドを聞き取らせる、顔を追跡させる方法を示します。また、SDK の説明書（skill と呼びます）も入っています。skill は AI コーディングアシスタント（Claude Code、Codex）が読むために書かれていますが、人が直接読むこともできます。説明は繁体字中国語だけです。AI アシスタントがなくてもサンプルのビルドと実行はできます。
+repo には Android のサンプルアプリと Unity のサンプルアプリが入っており、ロボットに話させる、動かす、LED を光らせる、タッチに反応させる、音声コマンドを聞き取らせる、顔を追跡させる方法を示します。また、SDK の説明書（skill と呼びます）も入っています。skill は AI コーディングアシスタント（Claude Code、Codex）が読むために書かれていますが、人が直接読むこともできます。説明は英語で書かれています。AI アシスタントがなくてもサンプルのビルドと実行はできます。
+
+## ディレクトリ構成
+
+| パス | 内容 |
+|---|---|
+| [`android/`](../android/i18n/README.ja.md) | Android サンプルプロジェクト |
+| [`unity/`](../unity/i18n/README.ja.md) | Unity サンプルプロジェクト |
+| [`skill/nuwa-robot-sdk/`](../skill/nuwa-robot-sdk/SKILL.md) | skill。`sdk/` に Android 用の SDK ファイル（`.aar`）と Unity 用のパッケージがあります |
+| `i18n/` | この説明書のほかの言語版 |
 
 ## 機種名
 
@@ -21,7 +30,7 @@ repo には Android のサンプルアプリと Unity のサンプルアプリ�
 
 ## 始め方
 
-1. USB ケーブルまたは Wi‑Fi でロボットをパソコンに接続します。接続には adb を使います。手順は skill の「連上機器人（adb）」（ロボットへの接続）の節にあります：[SKILL.md](../skill/nuwa-robot-sdk/SKILL.md#連上機器人adb)。
+1. USB ケーブルまたは Wi‑Fi でロボットをパソコンに接続します。接続には adb を使います。手順は skill の「Connect to the robot (adb)」（ロボットへの接続）の節にあります：[SKILL.md](../skill/nuwa-robot-sdk/SKILL.md#connect-to-the-robot-adb)。
 2. 選んだプラットフォームのサンプル README に従ってビルドとインストールを行います：[Android](../android/i18n/README.ja.md)、[Unity](../unity/i18n/README.ja.md)。
 
 ## 既知の制限とプロジェクト設定
@@ -48,15 +57,6 @@ repo のルートで、次のどちらかを実行します。
   mkdir -p ~/.agents/skills && cp -R skill/nuwa-robot-sdk ~/.agents/skills/
   ```
   `~/.agents/skills/nuwa-robot-sdk/SKILL.md` ができるはずです。呼び出しは `$nuwa-robot-sdk` です。
-
-## ディレクトリ構成
-
-| パス | 内容 |
-|---|---|
-| `android/` | Android サンプルプロジェクト |
-| `unity/` | Unity サンプルプロジェクト |
-| `skill/nuwa-robot-sdk/` | skill。`sdk/` に Android 用の SDK ファイル（`.aar`）と Unity 用のパッケージがあります |
-| `i18n/` | この説明書のほかの言語版 |
 
 ## ライセンス
 

@@ -5,13 +5,12 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-// Integer values are persisted in PlayerPrefs: never renumber; append new languages at the end.
+// Values index the translation arrays in Strings: never renumber; append new languages at the end.
 public enum SampleLanguage { TraditionalChinese=0, English=1, Japanese=2, SimplifiedChinese=3 }
 
 public static class SampleLocalization
 {
-    const string Preference="nuwa.sample.language";
-    static SampleLanguage language=LoadLanguage();
+    static SampleLanguage language=DefaultLanguageFor(SystemLocaleTag);   // UI language always follows the robot system language
     static Font font;
     public static event Action Changed;
     public static SampleLanguage Language => language;
@@ -33,9 +32,13 @@ public static class SampleLocalization
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         try {
-            using(var locale=new AndroidJavaClass("java.util.Locale"))
-            using(var current=locale.CallStatic<AndroidJavaObject>("getDefault"))
-                return current.Call<string>("toLanguageTag");
+            // Robot system locale (ignores any per-app locale), same source as the Android sample.
+            using(var resources=new AndroidJavaClass("android.content.res.Resources"))
+            using(var system=resources.CallStatic<AndroidJavaObject>("getSystem"))
+            using(var configuration=system.Call<AndroidJavaObject>("getConfiguration"))
+            using(var locales=configuration.Call<AndroidJavaObject>("getLocales"))
+            using(var first=locales.Call<AndroidJavaObject>("get",0))
+                return first.Call<string>("toLanguageTag");
         } catch(Exception e) { Debug.LogWarning("NUWA_LOCALE locale read failed: "+e.Message); }
 #endif
         return "en";
@@ -46,9 +49,14 @@ public static class SampleLocalization
         string[] part=(tag??"").Replace('_','-').ToLowerInvariant().Split('-');
         if(part[0]=="ja") return 2;
         if(part[0]!="zh") return 3;
+        // Script wins over region (zh-TW-Hans is Simplified), as in Android VoiceGreetings.Lang.of.
         for(int i=1;i<part.Length;i++) {
-            if(part[i]=="hant" || part[i]=="tw" || part[i]=="hk" || part[i]=="mo") return 0;
-            if(part[i]=="hans" || part[i]=="cn" || part[i]=="sg") return 1;
+            if(part[i]=="hant") return 0;
+            if(part[i]=="hans") return 1;
+        }
+        for(int i=1;i<part.Length;i++) {
+            if(part[i]=="tw" || part[i]=="hk" || part[i]=="mo") return 0;
+            if(part[i]=="cn" || part[i]=="sg") return 1;
         }
         return 1;
     }
@@ -62,10 +70,13 @@ public static class SampleLocalization
             default: return SampleLanguage.English;
         }
     }
-    static SampleLanguage LoadLanguage()
+    // Re-read the system language (app start, return from Settings) and notify the UI.
+    public static void RefreshFromSystem()
     {
-        int saved=PlayerPrefs.GetInt(Preference,-1);
-        return saved>=0 && saved<=(int)SampleLanguage.SimplifiedChinese?(SampleLanguage)saved:DefaultLanguageFor(SystemLocaleTag);
+        systemTag=ReadSystemLocaleTag();
+        language=DefaultLanguageFor(systemTag);
+        Changed?.Invoke();
+        Debug.Log("NUWA_LOCALE language="+language+" system="+systemTag);
     }
 
     // Every entry follows the SampleLanguage values: Traditional Chinese / English / Japanese / Simplified Chinese.
@@ -75,8 +86,6 @@ public static class SampleLocalization
         {"fixed_tab",new[]{"固定測試","Fixed tests","基本テスト","固定测试"}},
         {"camera_tab",new[]{"臉部追蹤","Face tracking","顔追跡","脸部追踪"}},
         {"exit",new[]{"離開","Exit","終了","离开"}},
-        {"language",new[]{"繁體中文 ▾","English ▾","日本語 ▾","简体中文 ▾"}},
-        {"language_label",new[]{"Language / 語言 / 语言 / 言語","Language / 語言 / 语言 / 言語","Language / 語言 / 语言 / 言語","Language / 語言 / 语言 / 言語"}},
         {"menu_title",new[]{"選擇要操作的範例","Choose a sample","サンプルを選択","选择要操作的范例"}},
         {"menu_description",new[]{"固定測試：說話、揮手、LED、表情臉、拍頭與語音指令。\n\n臉部追蹤：顯示臉的位置，可開始／停止並查看座標。\n\n可隨時用上方頁籤切換；切換時會停止目前的功能。","Fixed tests: speech, wave motion, LEDs, face, head touch and voice command.\n\nFace tracking: live face position, Start / Stop and coordinates.\n\nSwitch with the tabs above. Switching stops the current sample.","基本テスト：音声、手振り、LED、表情、頭のタッチ、音声コマンド。\n\n顔追跡：顔の位置と座標を表示し、開始・停止できます。\n\n上のタブで切り替えます。切り替えると実行中の機能は停止します。","固定测试：说话、挥手、LED、表情脸、拍头与语音指令。\n\n脸部追踪：显示脸的位置，可开始／停止并查看座标。\n\n可随时用上方页签切换；切换时会停止目前的功能。"}},
         {"open_fixed",new[]{"開啟固定測試","Open fixed tests","基本テストを開く","打开固定测试"}},
@@ -107,6 +116,7 @@ public static class SampleLocalization
         {"caption5",new[]{"T5 請拍一下頭，最多等 30 秒。","T5 Please tap the robot's head (30 seconds).","T5 頭をタッチしてください（30 秒）。","T5 请拍一下头，最多等 30 秒。"}},
         {"caption6_prepare",new[]{"T6 準備語音指令。","T6 Preparing voice commands.","T6 音声コマンドを準備中。","T6 准备语音指令。"}},
         {"caption6_listen",new[]{"T6 機器人系統語言＝{0}，請說：{1} 或 {2}","T6 Robot system language = {0}. Please say: {1} or {2}","T6 ロボットのシステム言語＝{0}。「{1}」または「{2}」と話してください。","T6 机器人系统语言＝{0}，请说：{1} 或 {2}"}},
+        {"caption6_timeout",new[]{"語音指令在 20 秒內未收到結果（包含指令集準備時間）。請檢查機器人設定中的「系統語言」與「語音語言」，再重新執行。此結果無法確認是否為語言不支援。","No voice-command result was received within 20 seconds, including phrase-set preparation. Check “System language” and “Voice language” in the robot’s Settings, then retry. This does not confirm that the language is unsupported.","フレーズセットの準備を含め、20秒以内に音声コマンドの結果を受信できませんでした。ロボットの設定で「システム言語」と「音声言語」を確認してから、再実行してください。これだけでは言語が非対応かどうかは判断できません。","语音指令在20秒内未收到结果（包含指令集准备时间）。请检查机器人设置中的“系统语言”和“语音语言”，再重新运行。此结果无法确认是否为语言不受支持。"}},
         {"caption_finished",new[]{"固定測試結束，請查看各項結果。","All fixed tests finished. Review the results below.","基本テストが終了しました。結果を確認してください。","固定测试结束，请查看各项结果。"}},
         {"caption_stopped",new[]{"已停止，可按開始重跑。","Stopped. Press Start to run again.","停止しました。開始ボタンで再実行できます。","已停止，可按开始重跑。"}},
         {"caption_switch",new[]{"切換範例，已停止原功能。","Stopped when switching samples.","切り替えのため実行中の機能を停止しました。","切换范例，已停止原功能。"}},
@@ -142,24 +152,18 @@ public static class SampleLocalization
     };
 
     public static bool HasKey(string key) { return key!=null && Strings.ContainsKey(key); }
-    public static string Text(string key,params object[] arguments)
+    public static string Text(string key,params object[] arguments) { return TextFor(language,key,arguments); }
+    // Pure lookup in a given language (used by the Editor checks).
+    public static string TextFor(SampleLanguage lang,string key,params object[] arguments)
     {
         if(key==null) return "";
-        string value=Strings.TryGetValue(key,out string[] options)?options[(int)language]:key;
+        string value=Strings.TryGetValue(key,out string[] options)?options[(int)lang]:key;
         if(arguments==null || arguments.Length==0) {
             // The ASR prompt/label show the robot locale tag and the registered phrases.
             if(key=="caption6_listen" || key=="task6") { var p=RecognitionPhrases; arguments=new object[]{SystemLocaleTag,p[0],p[1]}; }
             else return value;
         }
         return string.Format(CultureInfo.InvariantCulture,value,arguments);
-    }
-    public static void SetLanguage(SampleLanguage value,bool persist=true)
-    {
-        if(value<SampleLanguage.TraditionalChinese || value>SampleLanguage.SimplifiedChinese) return;
-        language=value;
-        if(persist) { PlayerPrefs.SetInt(Preference,(int)value); PlayerPrefs.Save(); }
-        Changed?.Invoke();
-        Debug.Log("NUWA_LOCALE language="+value);
     }
     // phrases==null accepts the phrases of every language; the runtime passes the registered pair.
     public static bool MatchesGreeting(string value,string[] phrases=null)

@@ -4,9 +4,9 @@
 
 This Android app uses the NUWA robot SDK to demonstrate speaking, listening, playing motions, lighting LEDs, responding to touch, moving, voice commands and camera face tracking. After you open the app, choose a scenario first, then press "Start / Rerun".
 
-To run the sample you need Android Studio 2025.3.3 (bundles JDK 21), an NB3, and a USB cable or the same Wi‑Fi network. For how to connect to the robot, see "連上機器人（adb）" (Connect to the robot) in the skill.
+To run the sample you need Android Studio 2025.3.3 (bundles JDK 21), an NB3, and a USB cable or the same Wi‑Fi network. For how to connect to the robot, see [Connect to the robot (adb)](../skill/nuwa-robot-sdk/SKILL.md#connect-to-the-robot-adb) in the skill.
 
-Voice commands must be spoken in the language of the region the robot is sold in. See "Voice commands" below.
+Voice commands are recognized when spoken in the language of the region the robot is sold in. See "Voice commands" below.
 
 ## Main files
 
@@ -52,14 +52,9 @@ Project settings: package name `com.example.nuwasample.android`, minSdk 28, targ
 For "Interactive toy" and "Movement", a person on site must press "Looks normal" for the result to pass. The program sending a command does not mean the LED really lit or the wheels really moved.
 
 ## Language
+The app has no language menu: the UI follows the **robot's system language**. Supported UI languages are Traditional Chinese, Simplified Chinese, Japanese and English; any other system language shows English.
 
-The top of the screen always has a `Language / 語言 / 语言 / 言語` menu with the options English, 繁體中文, 简体中文 and 日本語.
-
-The first launch follows the robot's system language; once you choose, the app remembers it.
-
-When you change the language, the app restarts: if the SDK is released and created again in the same process, the robot face (the animated face on the robot's screen) service cannot connect.
-
-The sentences the robot speaks follow the **robot's system language**, not the app UI language.
+The sentences the robot speaks also follow the robot's system language.
 
 ## Voice commands
 
@@ -78,7 +73,11 @@ The screen shows "Robot system language = <tag>. Please say: ...".
 
 The recognized text must equal one of the two phrases (case-insensitive, ignoring punctuation and extra spaces).
 
-Voice commands are recognized when the system language is a language of the region the robot is sold in: "早安" in Traditional Chinese and "good morning" in English on a robot sold in Taiwan, "おはよう" on a robot sold in Japan, and "早上好" on a robot sold in a Simplified Chinese region. If the system language is switched to another region's language (for example Japanese or Simplified Chinese on a robot sold in Taiwan), the robot does not start listening, and the app receives no notification at all, so the item waits for the 20-second timeout.
+The phrases are chosen by the robot's system language.
+
+With the system language set to Traditional Chinese, "早安" is recognized; with English, "good morning" is recognized. After the system language is switched to another region's language (for example Japanese or Simplified Chinese on a robot sold in Taiwan), the robot does not start listening and the app receives no notification.
+
+The item has a total deadline of 20 seconds, which includes preparing the phrase set. On timeout the screen shows a troubleshooting prompt: check the system language and the separate "Voice language" setting. The app does not repeat automatically; run the item again by hand.
 
 The log tag `NUWA_SESSION` records the system language, the registered phrases and the notifications received.
 

@@ -8,7 +8,6 @@ public static class LocalizationChecks
 {
     public static void Run()
     {
-        var original=SampleLocalization.Language;
         var go=new GameObject("TemporaryLocalizationCheck",typeof(RectTransform),typeof(Text),typeof(LocalizedSampleText));
         var binding=go.GetComponent<LocalizedSampleText>();
         try {
@@ -17,17 +16,21 @@ public static class LocalizationChecks
             typeof(LocalizedSampleText).GetMethod("OnEnable",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(binding,null);
             var characters=new HashSet<char>(); int keys=0;
             foreach(var language in new[]{SampleLanguage.TraditionalChinese,SampleLanguage.English,SampleLanguage.SimplifiedChinese,SampleLanguage.Japanese}) {
-                SampleLocalization.SetLanguage(language,false);
                 foreach(string key in SampleLocalization.Keys) {
-                    string value=SampleLocalization.Text(key,1,2,3,4);
+                    string value=SampleLocalization.TextFor(language,key,1,2,3,4);
                     Require(!string.IsNullOrWhiteSpace(value) && value!=key,"translated/formatted "+key);
                     foreach(char c in value) if(!char.IsWhiteSpace(c)) characters.Add(c);
                     keys++;
                 }
-                Require(go.GetComponent<Text>().text==SampleLocalization.Text("fixed_tab"),"live label follows language");
+                Require(SampleLocalization.TextFor(language,"caption6_timeout").Length>20,"timeout hint exists in "+language);
             }
-            Require((int)SampleLanguage.TraditionalChinese==0 && (int)SampleLanguage.English==1 && (int)SampleLanguage.Japanese==2 && (int)SampleLanguage.SimplifiedChinese==3,"saved language values keep their meaning");
-            Require(SampleLocalization.Text("language_label")=="Language / 語言 / 语言 / 言語","fixed language label");
+            Require(go.GetComponent<Text>().text==SampleLocalization.Text("fixed_tab"),"label binding shows the current UI language");
+            Require(!SampleLocalization.HasKey("language") && !SampleLocalization.HasKey("language_label"),"language menu strings removed");
+            foreach(var language in new[]{SampleLanguage.TraditionalChinese,SampleLanguage.English,SampleLanguage.SimplifiedChinese,SampleLanguage.Japanese}) {
+                string hint=SampleLocalization.TextFor(language,"caption6_timeout");
+                Require(hint.Contains("20"),"timeout hint states 20 seconds in "+language);
+            }
+            Require((int)SampleLanguage.TraditionalChinese==0 && (int)SampleLanguage.English==1 && (int)SampleLanguage.Japanese==2 && (int)SampleLanguage.SimplifiedChinese==3,"language values keep indexing the translation arrays");
             // Greeting sets per robot locale and the default UI language derived from it.
             var expectedSets=new[]{
                 new object[]{"zh-TW",0,"早安","你好嗎",SampleLanguage.TraditionalChinese},
@@ -35,6 +38,9 @@ public static class LocalizationChecks
                 new object[]{"zh-Hant-TW",0,"早安","你好嗎",SampleLanguage.TraditionalChinese},
                 new object[]{"zh-CN",1,"早上好","你好吗",SampleLanguage.SimplifiedChinese},
                 new object[]{"zh-SG",1,"早上好","你好吗",SampleLanguage.SimplifiedChinese},
+                new object[]{"zh-TW-Hans",1,"早上好","你好吗",SampleLanguage.SimplifiedChinese},
+                new object[]{"zh-CN-Hant",0,"早安","你好嗎",SampleLanguage.TraditionalChinese},
+                new object[]{"zh_Hant_HK",0,"早安","你好嗎",SampleLanguage.TraditionalChinese},
                 new object[]{"zh-Hans-CN",1,"早上好","你好吗",SampleLanguage.SimplifiedChinese},
                 new object[]{"zh",1,"早上好","你好吗",SampleLanguage.SimplifiedChinese},
                 new object[]{"ja-JP",2,"おはよう","お元気ですか",SampleLanguage.Japanese},
@@ -66,7 +72,7 @@ public static class LocalizationChecks
             Debug.Log("NUWA_LOCALE_CHECKS PASS: 4 languages, "+keys+" translations ("+keys/4+" keys), "+characters.Count+" distinct glyphs, "+expectedSets.Length+" locale cases, "+cases+" greeting match cases");
         } finally {
             typeof(LocalizedSampleText).GetMethod("OnDisable",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(binding,null);
-            UnityEngine.Object.DestroyImmediate(go); SampleLocalization.SetLanguage(original,false);
+            UnityEngine.Object.DestroyImmediate(go);
         }
     }
     static string FullWidth(string v)

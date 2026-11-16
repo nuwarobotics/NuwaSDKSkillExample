@@ -149,4 +149,6 @@
     <plurals name="camera_tracking_faces">
         <item quantity="other">追跡中 · %1$d 個の顔を検出</item>
     </plurals>
+    <string name="prompt_voice_preparing">音声コマンドを準備しています…</string>
+    <string name="prompt_voice_timeout">フレーズセットの準備を含め、20秒以内に音声コマンドの結果を受信できませんでした。ロボットの設定で「システム言語」と「音声言語」を確認してから、再実行してください。これだけでは言語が非対応かどうかは判断できません。</string>
 </resources>

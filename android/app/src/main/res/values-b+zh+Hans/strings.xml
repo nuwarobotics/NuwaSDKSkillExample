@@ -149,4 +149,6 @@
     <plurals name="camera_tracking_faces">
         <item quantity="other">追踪中 · 侦测到 %1$d 张脸</item>
     </plurals>
+    <string name="prompt_voice_preparing">正在准备语音指令…</string>
+    <string name="prompt_voice_timeout">语音指令在20秒内未收到结果（包含指令集准备时间）。请检查机器人设置中的“系统语言”和“语音语言”，再重新运行。此结果无法确认是否为语言不受支持。</string>
 </resources>

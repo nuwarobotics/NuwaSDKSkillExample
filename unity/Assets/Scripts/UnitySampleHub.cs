@@ -6,7 +6,6 @@ using UnityEngine.UI;
 public class UnitySampleHub : MonoBehaviour
 {
     Font font;
-    GameObject languagePopup;
     readonly string[] taskResults=new string[7];
     string fixedCaptionKey="caption_ready";
     RectTransform root;
@@ -55,7 +54,8 @@ public class UnitySampleHub : MonoBehaviour
 
         fixedView=View("Fixed test UI");
         Label(fixedView.transform,"fixed_title",28,104,42);
-        fixedCaption=Label(fixedView.transform,"",22,152,42);
+        fixedCaption=Label(fixedView.transform,"",22,146,64);   // tall enough for the 20-second timeout hint
+        fixedCaption.resizeTextForBestFit=true; fixedCaption.resizeTextMinSize=12; fixedCaption.resizeTextMaxSize=22;
         for(int i=0;i<results.Length;i++) results[i]=Label(fixedView.transform,TaskName(i)+"   --",20,210+i*36,32);
         var fixedButtons=Buttons(fixedView.transform,new[]{"fixed_start","fixed_stop","asr_only","main_menu"},new UnityEngine.Events.UnityAction[]{RunFixed,()=>evaluation.StopEvaluation("caption_stopped"),RunAsr,SelectMenu},out beginFixed,out stopFixed);
         asrOnly=fixedButtons[2];
@@ -64,18 +64,11 @@ public class UnitySampleHub : MonoBehaviour
         Top(header,0,0,88);
         Label(root,"app_title",20,1,31);
         serviceStatus=Label(root,"",16,4,27); serviceStatus.alignment=TextAnchor.MiddleRight;
-        var languageLabel=Label(root,"language_label",13,1,29);
-        languageLabel.alignment=TextAnchor.MiddleCenter;
-        languageLabel.rectTransform.anchorMin=new Vector2(0.6f,1);
-        languageLabel.rectTransform.anchorMax=new Vector2(0.8f,1);
-        languageLabel.rectTransform.sizeDelta=new Vector2(0,29);
         var nav=Row(root,"Navigation",true);
         tabs[0]=Button(nav,"menu",SelectMenu);
         tabs[1]=Button(nav,"fixed_tab",SelectFixed);
         tabs[2]=Button(nav,"camera_tab",SelectCamera);
-        Button(nav,"language",()=>languagePopup.SetActive(!languagePopup.activeSelf));
         Button(nav,"exit",()=> { StopFeatures("caption_exiting"); Nuwa.ExitGame(); });
-        BuildLanguagePopup();
         if(EventSystem.current==null) {
             var go=new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
             go.transform.SetParent(transform,false);
@@ -87,7 +80,6 @@ public class UnitySampleHub : MonoBehaviour
     public void SelectCamera() { Select(2); }
     void Select(int mode)
     {
-        if(languagePopup!=null) languagePopup.SetActive(false);
         if(selected==mode) return;
         StopFeatures("caption_switch");
         selected=mode; menuView.SetActive(mode==0); fixedView.SetActive(mode==1);
@@ -125,7 +117,11 @@ public class UnitySampleHub : MonoBehaviour
         asrOnly.interactable=NuwaBootstrap.Ready && !evaluation.IsRunning;
         stopFixed.interactable=evaluation.IsRunning;
     }
-    void OnApplicationPause(bool paused) { if(paused && selected!=0) SelectMenu(); }
+    void OnApplicationPause(bool paused)
+    {
+        if(paused) { if(selected!=0) SelectMenu(); }
+        else SampleLocalization.RefreshFromSystem();   // language may have changed in Settings
+    }
     void OnDestroy() { StopFeatures("caption_hub_closed"); }
 
     static string TaskName(int task) { return SampleLocalization.Text("task"+task); }
@@ -144,23 +140,6 @@ public class UnitySampleHub : MonoBehaviour
         if(fixedCaption!=null) fixedCaption.text=SampleLocalization.Text(fixedCaptionKey);
         for(int i=0;i<results.Length;i++) if(results[i]!=null)
             results[i].text=TaskName(i)+"   "+(taskResults[i]==null?"--":SampleLocalization.Text("result_"+taskResults[i]));
-    }
-    void BuildLanguagePopup()
-    {
-        var popup=Panel(root,"Languages",Color.white);
-        popup.anchorMin=new Vector2(0.5f,1); popup.anchorMax=new Vector2(0.8f,1);
-        popup.pivot=new Vector2(0.5f,1); popup.sizeDelta=new Vector2(-12,224); popup.anchoredPosition=new Vector2(0,-82);
-        languagePopup=popup.gameObject;
-        var layout=popup.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.spacing=3; layout.padding=new RectOffset(4,4,4,4);
-        layout.childControlWidth=layout.childControlHeight=layout.childForceExpandWidth=layout.childForceExpandHeight=true;
-        string[] captions={"繁體中文 (Traditional Chinese)","English","简体中文 (Simplified Chinese)","日本語 (Japanese)"};
-        var languages=new[]{SampleLanguage.TraditionalChinese,SampleLanguage.English,SampleLanguage.SimplifiedChinese,SampleLanguage.Japanese};
-        for(int i=0;i<captions.Length;i++) {
-            var language=languages[i];
-            Button(popup,captions[i],()=> { SampleLocalization.SetLanguage(language); languagePopup.SetActive(false); });
-        }
-        languagePopup.SetActive(false);
     }
     void OnEnable() { SampleLocalization.Changed+=RefreshLanguage; RefreshLanguage(); }
     void OnDisable() { SampleLocalization.Changed-=RefreshLanguage; }

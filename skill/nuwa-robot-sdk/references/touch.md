@@ -1,49 +1,49 @@
-# 觸碰與人體感應
+# Touch and presence sensing
 
-讓 app 知道有人摸了機器人的哪個部位（按下、放開、拍一下、長按），以及有沒有人靠近（人體感應，PIR）。
+Let the app know which part of the robot someone touched (press, release, tap, long press) and whether someone is nearby (presence sensing, PIR).
 
-## 支援的方法
+## Supported methods
 
-下表是這個功能能用的全部方法。表外的方法（包括 SDK 裡看得到的 `SENSOR_DROP`、`SENSOR_RAW_TOUCH`、`onTouchEyes`、`onRawTouch`）不在支援範圍內，不應使用。
+The table below lists every method this feature supports. Methods not in the table are out of scope and should not be used, including `SENSOR_DROP`, `SENSOR_RAW_TOUCH`, `onTouchEyes`, and `onRawTouch`, which are visible in the SDK.
 
-| 要做的事 | Android（`NuwaRobotAPI`） | Unity（`Nuwa`） |
+| What you want to do | Android (`NuwaRobotAPI`) | Unity (`Nuwa`) |
 |---|---|---|
-| 開啟感應器 | `requestSensor(int op)` | `Nuwa.requestSensor(int i)` |
-| 關閉感應器 | `stopSensor(int op)` | `Nuwa.releaseSensor(int i)` |
-| 感應器代號 | `NuwaRobotAPI.SENSOR_TOUCH`（1）、`NuwaRobotAPI.SENSOR_PIR`（2） | （Unity 沒有）；直接傳數字 1、2 |
-| 註冊事件接收者 | `registerRobotEventListener(RobotEventListener)`，建議繼承 `RobotEventCallback` | （Unity 沒有）；不用註冊，直接訂閱下面的 `Nuwa` 事件 |
-| 按下、放開 | `onTouchEvent(int type, int touch)` | 事件 `Nuwa.onTouchBegan`、`Nuwa.onTouchEnd`（`Action<Nuwa.TouchEventType>`） |
-| 拍一下 | `onTap(int type)` | 事件 `Nuwa.onTap`（`Action<Nuwa.TouchEventType>`） |
-| 長按 | `onLongPress(int type)` | 事件 `Nuwa.onLongPress`（`Action<Nuwa.TouchEventType>`） |
-| 有人靠近 | `onPIREvent(int val)` | 事件 `Nuwa.onPIREvent`（`Action<int>`） |
-| 部位代號 | `NuwaRobotAPI.POSITION_HEAD` 等六個常數 | 列舉 `Nuwa.TouchEventType` |
+| Turn on a sensor | `requestSensor(int op)` | `Nuwa.requestSensor(int i)` |
+| Turn off a sensor | `stopSensor(int op)` | `Nuwa.releaseSensor(int i)` |
+| Sensor codes | `NuwaRobotAPI.SENSOR_TOUCH` (1), `NuwaRobotAPI.SENSOR_PIR` (2) | (not available in Unity); pass the numbers 1 and 2 directly |
+| Register an event receiver | `registerRobotEventListener(RobotEventListener)`; extending `RobotEventCallback` is recommended | (not available in Unity); no registration needed, subscribe to the `Nuwa` events below directly |
+| Press, release | `onTouchEvent(int type, int touch)` | Events `Nuwa.onTouchBegan`, `Nuwa.onTouchEnd` (`Action<Nuwa.TouchEventType>`) |
+| Tap | `onTap(int type)` | Event `Nuwa.onTap` (`Action<Nuwa.TouchEventType>`) |
+| Long press | `onLongPress(int type)` | Event `Nuwa.onLongPress` (`Action<Nuwa.TouchEventType>`) |
+| Someone nearby | `onPIREvent(int val)` | Event `Nuwa.onPIREvent` (`Action<int>`) |
+| Part codes | Six constants such as `NuwaRobotAPI.POSITION_HEAD` | Enum `Nuwa.TouchEventType` |
 
-### 部位代號
+### Part codes
 
-下表列出事件裡的 `type` 對應機器人的哪個部位。左右是機器人自己的左右（面對機器人時正好相反）。
+The table below shows which part of the robot each `type` in an event refers to. Left and right are the robot's own left and right (the opposite of yours when facing the robot).
 
-| 代號 | Android 常數 | Unity 列舉值 | 部位 |
+| Code | Android constant | Unity enum value | Part |
 |---|---|---|---|
-| 1 | `POSITION_HEAD` | `Head` | 頭 |
-| 2 | `POSITION_CHEST` | `Chest` | 胸 |
-| 3 | `POSITION_RIGHT_HAND` | `RightHand` | 機器人的右手 |
-| 4 | `POSITION_LEFT_HAND` | `LeftHand` | 機器人的左手 |
-| 5 | `POSITION_LEFT_FACE` | `LeftCheck` | 機器人的左臉頰 |
-| 6 | `POSITION_RIGHT_FACE` | `RightCheck` | 機器人的右臉頰 |
+| 1 | `POSITION_HEAD` | `Head` | Head |
+| 2 | `POSITION_CHEST` | `Chest` | Chest |
+| 3 | `POSITION_RIGHT_HAND` | `RightHand` | The robot's right hand |
+| 4 | `POSITION_LEFT_HAND` | `LeftHand` | The robot's left hand |
+| 5 | `POSITION_LEFT_FACE` | `LeftCheck` | The robot's left cheek |
+| 6 | `POSITION_RIGHT_FACE` | `RightCheck` | The robot's right cheek |
 
-- 3、4 以常數名稱為準：Android 的 `POSITION_RIGHT_HAND`（3）、`POSITION_LEFT_HAND`（4）和 Unity 的 `RightHand`、`LeftHand` 名稱一致。3 是機器人的右手、4 是機器人的左手。
-- Unity 列舉的名稱拼成 `LeftCheck`、`RightCheck`（不是 Cheek），照這個拼法才編得過。
+- For 3 and 4, go by the constant names: Android's `POSITION_RIGHT_HAND` (3) and `POSITION_LEFT_HAND` (4) match Unity's `RightHand` and `LeftHand`. 3 is the robot's right hand and 4 is the robot's left hand.
+- The Unity enum names are spelled `LeftCheck` and `RightCheck` (not Cheek); you must use this spelling for the code to compile.
 
 ## Android
 
-前提：已照 SKILL.md「快速上手：Android」建立 `mRobot`，而且已經收到 `onWikiServiceStart()`。
+Prerequisite: `mRobot` has been created as in SKILL.md "Quick start: Android", and `onWikiServiceStart()` has been received.
 
-### 開啟、收事件、關閉
+### Start, receive events, stop
 
-1. 把 `onWikiServiceStart` 和觸碰事件要用的方法，寫在**同一個** `RobotEventCallback` 裡，不要另外再註冊一個，因為 `registerRobotEventListener` 只留最後註冊的那一個。
-2. 在 `onWikiServiceStart()` 裡呼叫 `requestSensor`。要同時開觸碰和人體感應，用 `|` 合成一個數字，一次傳完。呼叫會馬上返回。
-3. 事件進來後，用 `type` 判斷是哪個部位。
-4. 離開畫面時呼叫 `stopSensor`，建議放在 `onPause()`；回到畫面時（`onResume()`）再開。
+1. Put `onWikiServiceStart` and the touch event methods in the **same** `RobotEventCallback`. Do not register another one, because `registerRobotEventListener` keeps only the last one registered.
+2. Call `requestSensor` in `onWikiServiceStart()`. To turn on touch and presence sensing together, combine them into one number with `|` and pass it in one call. The call returns immediately.
+3. When an event arrives, use `type` to tell which part it is.
+4. Call `stopSensor` when leaving the screen; we recommend doing so in `onPause()`; turn the sensors on again when returning to the screen (`onResume()`).
 
 ```java
 private boolean serviceReady;
@@ -58,25 +58,25 @@ mRobot.registerRobotEventListener(new RobotEventCallback() {
     @Override
     public void onTap(int type) {
         if (type == NuwaRobotAPI.POSITION_HEAD) {
-            Log.d("Touch", "有人拍了頭");
+            Log.d("Touch", "Someone tapped the head");
         }
     }
 
     @Override
     public void onLongPress(int type) {
-        Log.d("Touch", "長按，部位=" + type);
+        Log.d("Touch", "Long press, part=" + type);
     }
 
     @Override
     public void onTouchEvent(int type, int touch) {
-        // touch：1 是按下，0 是放開
-        Log.d("Touch", "部位=" + type + "，touch=" + touch);
+        // touch: 1 is press, 0 is release
+        Log.d("Touch", "part=" + type + ", touch=" + touch);
     }
 
     @Override
     public void onPIREvent(int val) {
-        // 收到事件就當作有人靠近，不要依 val 是 0 或 1 判斷
-        Log.d("Touch", "有人靠近，val=" + val);
+        // Treat receiving the event as "someone is nearby"; do not branch on whether val is 0 or 1
+        Log.d("Touch", "Someone is nearby, val=" + val);
     }
 });
 
@@ -95,28 +95,28 @@ protected void onResume() {
 }
 ```
 
-### 各事件什麼時候來
+### When each event arrives
 
-- `onTouchEvent`：手一碰上去就收到 `touch=1`，手離開收到 `touch=0`。
-- `onTap`：按下後約 1 秒內放開，放開時收到。拍頭收到 `onTap(1)`。
-- `onLongPress`：按住滿 1 秒時就收到，不用等放手。放手時只收到 `onTouchEvent(部位, 0)`，不會再收到 `onTap`。
-- 一次拍一下，依序收到 `onTouchEvent(部位, 1)`、`onTouchEvent(部位, 0)`、`onTap(部位)`。
-- `onPIREvent`：把「收到事件」當作有人在，不應靠 `val` 的值分辨。SDK 註解寫「偵測到時 0 和 1 會同時送出」；有人在機器人前面時，約每 3.2 秒收到一組，先 `1`、10～100 ms 後 `0`；人一直在前面就一直送。
+- `onTouchEvent`: you receive `touch=1` the moment a hand touches, and `touch=0` when the hand leaves.
+- `onTap`: received on release, if the touch is released within about 1 second of the press. Tapping the head gives `onTap(1)`.
+- `onLongPress`: received as soon as the touch has been held for 1 second, without waiting for release. On release you receive only `onTouchEvent(part, 0)`, and no `onTap`.
+- One tap gives, in order, `onTouchEvent(part, 1)`, `onTouchEvent(part, 0)`, `onTap(part)`.
+- `onPIREvent`: treat "an event was received" as "someone is there"; do not tell cases apart by the value of `val`. The SDK comment says "0 and 1 are sent together on detection"; when someone is in front of the robot, a pair arrives about every 3.2 seconds, first `1`, then `0` 10-100 ms later; as long as the person stays in front, it keeps sending.
 
-### 事件不在主執行緒
+### Events arrive off the main thread
 
-`onTouchEvent`、`onPIREvent` 和 `onTap`、`onLongPress` 都是在 SDK 的背景執行緒上呼叫。要改畫面、跳 Toast 時，用 `runOnUiThread(...)` 丟回主執行緒。
+`onTouchEvent`, `onPIREvent`, `onTap`, and `onLongPress` are all called on an SDK background thread. To update the UI or show a Toast, post back to the main thread with `runOnUiThread(...)`.
 
 ## Unity
 
-前提：場景裡已經有 SKILL.md「快速上手：Unity」的 `NuwaBootstrap`。下面的例子在服務就緒時開啟觸碰和人體感應，收到事件就印 log，停用時關閉。
+Prerequisite: the scene already has the `NuwaBootstrap` from SKILL.md "Quick start: Unity". The example below turns on touch and presence sensing when the service is ready, logs each event it receives, and turns them off when disabled.
 
 ```csharp
 using UnityEngine;
 
 public class TouchDemo : MonoBehaviour
 {
-    // Nuwa 沒有提供感應器常數。這兩個值和 Android 的 SENSOR_TOUCH、SENSOR_PIR 相同。
+    // Nuwa provides no sensor constants. These two values are the same as Android's SENSOR_TOUCH and SENSOR_PIR.
     const int SensorTouch = 1;
     const int SensorPir = 2;
 
@@ -148,7 +148,7 @@ public class TouchDemo : MonoBehaviour
 
     void Update()
     {
-        // 服務就緒（含服務重啟後再次就緒）時，一次要完整的感應器組合
+        // When the service is ready (including ready again after a service restart), request the full sensor combination in one call
         bool ready = NuwaBootstrap.Ready;
         if (ready && !wasReady)
         {
@@ -157,48 +157,48 @@ public class TouchDemo : MonoBehaviour
         wasReady = ready;
     }
 
-    // 以下事件都不在 Unity 主執行緒上送進來，先丟回主執行緒再處理
+    // None of the events below arrive on the Unity main thread; post back to the main thread before handling them
     void OnTouchBegan(Nuwa.TouchEventType part)
     {
-        NuwaBootstrap.RunOnMainThread(() => Debug.Log("按下：" + part));
+        NuwaBootstrap.RunOnMainThread(() => Debug.Log("Pressed: " + part));
     }
 
     void OnTouchEnd(Nuwa.TouchEventType part)
     {
-        NuwaBootstrap.RunOnMainThread(() => Debug.Log("放開：" + part));
+        NuwaBootstrap.RunOnMainThread(() => Debug.Log("Released: " + part));
     }
 
     void OnTap(Nuwa.TouchEventType part)
     {
-        NuwaBootstrap.RunOnMainThread(() => Debug.Log("拍一下：" + part));
+        NuwaBootstrap.RunOnMainThread(() => Debug.Log("Tap: " + part));
     }
 
     void OnLongPress(Nuwa.TouchEventType part)
     {
-        NuwaBootstrap.RunOnMainThread(() => Debug.Log("長按：" + part));
+        NuwaBootstrap.RunOnMainThread(() => Debug.Log("Long press: " + part));
     }
 
     void OnPir(int value)
     {
-        // 收到事件就當作有人靠近，不要依 value 是 0 或 1 判斷
-        NuwaBootstrap.RunOnMainThread(() => Debug.Log("有人靠近（PIR value=" + value + "）"));
+        // Treat receiving the event as "someone is nearby"; do not branch on whether value is 0 or 1
+        NuwaBootstrap.RunOnMainThread(() => Debug.Log("Someone is nearby (PIR value=" + value + ")"));
     }
 }
 ```
 
-- 事件在 `OnEnable` 訂閱、`OnDisable` 取消。事件是靜態的，不取消的話，物件被銷毀後還會被呼叫。
-- 例子的 `OnDisable` 呼叫 `releaseSensor(1 | 2)`，會關掉整個 app 的觸碰，別的腳本還在等觸碰事件也收不到；要再呼叫一次 `Nuwa.requestSensor(1 | 2)` 才會恢復。
-- `Nuwa.requestSensor(1 | 2)` 對應 Android 的 `requestSensor(SENSOR_TOUCH | SENSOR_PIR)`；`Nuwa.releaseSensor` 對應 `stopSensor`。
-- 應自己呼叫 `Nuwa.requestSensor`，不要依賴套件自動開的那一次。
-  - Unity 套件在服務就緒時會自己開啟觸碰（等於先呼叫過 `requestSensor(1)`），並在 `Nuwa.release()` 時關閉。
-  - NB3：服務就緒後，機器人服務收到這個開啟指令，拍頭時頭部燈也有亮，Unity app 卻收不到任何觸碰事件；app 自己呼叫 `Nuwa.requestSensor(1 | 2)` 之後才收到。
-- 在 Unity Editor 裡執行時，不會收到任何觸碰或人體感應事件，只會印 log。
-- 每次觸碰，Unity 套件會在 console 印紅色的錯誤訊息（`OnTOuchEvent : 部位, touch`，在 logcat 是 `E Unity`），按下、放開各一行。這是套件自己印的，不代表你的程式出錯。
+- Subscribe to events in `OnEnable` and unsubscribe in `OnDisable`. The events are static; if you don't unsubscribe, they are still called after the object is destroyed.
+- The example's `OnDisable` calls `releaseSensor(1 | 2)`, which turns off touch for the whole app; other scripts still waiting for touch events will not receive them either, until `Nuwa.requestSensor(1 | 2)` is called again.
+- `Nuwa.requestSensor(1 | 2)` corresponds to Android's `requestSensor(SENSOR_TOUCH | SENSOR_PIR)`; `Nuwa.releaseSensor` corresponds to `stopSensor`.
+- Call `Nuwa.requestSensor` yourself; do not rely on the one the package opens automatically.
+  - When the service is ready, the Unity package turns on touch by itself (equivalent to having called `requestSensor(1)`) and turns it off in `Nuwa.release()`.
+  - NB3: after the service was ready, the robot service received this request and the head light also lit when the head was tapped, yet the Unity app received no touch events; it received them only after the app itself called `Nuwa.requestSensor(1 | 2)`.
+- In the Unity Editor, no touch or presence events are received; only logs are printed.
+- On every touch, the Unity package prints a red error message in the console (`OnTOuchEvent : part, touch`, shown as `E Unity` in logcat), one line for press and one for release. The package prints it itself; it does not mean your code has a problem.
 
-## 限制與已知狀況
+## Limitations and known behavior
 
-- **要等服務就緒**：建議在收到 `onWikiServiceStart()` 之後才呼叫 `requestSensor`。
-- **兩次 `requestSensor` 不會互相取代**：先開 `SENSOR_TOUCH | SENSOR_PIR`，再單獨 `requestSensor(SENSOR_TOUCH)`，人體感應照樣進來。要關掉某一種，用 `stopSensor` 傳那一種。
-- **關閉時傳的值**：關閉用 `stopSensor` 並傳要關的組合；`stopSensor(SENSOR_TOUCH | SENSOR_PIR)` 之後兩種事件都停了。不建議傳 `SENSOR_NONE`（0）給 `stopSensor`（舊版公開文件有這個寫法），0 當遮罩的意思不清楚。
-- **長按與拍一下的 1 秒門檻**：是 SDK 內部固定值，沒有公開的設定方法。
-- **離開畫面時要關**：app 不在畫面上時仍開著感應器，有人摸機器人還是會有事件進來（按 HOME 鍵回首頁後拍頭，app 照樣收到 `onTouchEvent`）。建議在 `onPause()` 關。
+- **Wait for the service to be ready**: it is recommended to call `requestSensor` only after receiving `onWikiServiceStart()`.
+- **Two `requestSensor` calls do not replace each other**: after turning on `SENSOR_TOUCH | SENSOR_PIR`, then calling `requestSensor(SENSOR_TOUCH)` alone, presence events still arrive. To turn off one kind, pass that kind to `stopSensor`.
+- **Value passed when turning off**: turn off with `stopSensor` and pass the combination to turn off; after `stopSensor(SENSOR_TOUCH | SENSOR_PIR)` both kinds of events stop. It is not recommended to pass `SENSOR_NONE` (0) to `stopSensor` (the older public documentation does this), because what 0 means as a mask is unclear.
+- **The 1-second threshold for long press and tap**: it is a fixed value inside the SDK with no public setting method.
+- **Turn the sensors off when leaving the screen**: if the sensors stay on while the app is not on screen, events still arrive when someone touches the robot (after pressing HOME to return to the home screen and tapping the head, the app still receives `onTouchEvent`). It is recommended to turn them off in `onPause()`.

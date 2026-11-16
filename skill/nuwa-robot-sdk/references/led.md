@@ -1,78 +1,78 @@
-# LED 燈
+# LED lights
 
-控制機器人身上的 LED：開關、設顏色、呼吸燈。用之前要先向系統取得 LED 的控制權，用完要交還。
+Control the robot's LEDs: on/off, color, breathing light. Before use, take control of the LEDs from the system; when done, give it back.
 
-## 支援的方法
+## Supported methods
 
-下表是這個功能能用的全部方法。表外的方法不在支援範圍內，不應使用。
+The table below lists every method this feature supports. Methods not in the table are out of scope and should not be used.
 
-| 要做的事 | Android（`NuwaRobotAPI`） | Unity（`Nuwa`） |
+| Task | Android (`NuwaRobotAPI`) | Unity (`Nuwa`) |
 |---|---|---|
-| 取得 LED 控制權 | `disableSystemLED()` | `Nuwa.disableSystemLED()` |
-| 交還 LED 控制權 | `enableSystemLED()` | `Nuwa.enableSystemLED()` |
-| 開／關某一個燈 | `enableLed(int id, int onOff)`，`onOff` 為 1 開、0 關 | `Nuwa.enableLed(Nuwa.LEDPosition id, bool enable)` |
-| 設顏色與亮度 | `setLedColor(int id, int brightness, int r, int g, int b)` | `Nuwa.setLedColor(Nuwa.LEDPosition id, Color color)` |
-| 呼吸燈 | `enableLedBreath(int id, int interval, int ratio)` | `Nuwa.enableLedBreath(Nuwa.LEDPosition id, int interval, int ratio)` |
+| Take LED control | `disableSystemLED()` | `Nuwa.disableSystemLED()` |
+| Give LED control back | `enableSystemLED()` | `Nuwa.enableSystemLED()` |
+| Turn one light on/off | `enableLed(int id, int onOff)`, `onOff` is 1 for on, 0 for off | `Nuwa.enableLed(Nuwa.LEDPosition id, bool enable)` |
+| Set color and brightness | `setLedColor(int id, int brightness, int r, int g, int b)` | `Nuwa.setLedColor(Nuwa.LEDPosition id, Color color)` |
+| Breathing light | `enableLedBreath(int id, int interval, int ratio)` | `Nuwa.enableLedBreath(Nuwa.LEDPosition id, int interval, int ratio)` |
 
-### 燈的代號
+### Light IDs
 
-下表列出 `id` 對應哪個燈。Android 的 `id` 是數字（SDK 沒有提供常數），Unity 用列舉。
+The table below shows which light each `id` maps to. On Android, `id` is a number (the SDK provides no constants); Unity uses an enum.
 
-| `id` | Unity 列舉 | 位置 |
+| `id` | Unity enum | Position |
 |---|---|---|
-| 1 | `Nuwa.LEDPosition.Head` | 臉兩側 |
-| 2 | `Nuwa.LEDPosition.Chest` | 胸前 |
-| 3 | `Nuwa.LEDPosition.RightHand` | 機器人的右手 |
-| 4 | `Nuwa.LEDPosition.LeftHand` | 機器人的左手 |
+| 1 | `Nuwa.LEDPosition.Head` | Sides of the face |
+| 2 | `Nuwa.LEDPosition.Chest` | Chest |
+| 3 | `Nuwa.LEDPosition.RightHand` | The robot's right hand |
+| 4 | `Nuwa.LEDPosition.LeftHand` | The robot's left hand |
 
-Unity 的 `LEDPosition` 列舉值就是這四個數字。
+The values of the Unity `LEDPosition` enum are these four numbers.
 
-### 參數範圍
+### Parameter ranges
 
-- `brightness`、`r`、`g`、`b`：各 0 到 255。`brightness` 設 20 時燈明顯變暗。
-- `interval`、`ratio`：SDK 註解只說 `interval` 是呼吸間隔，沒有說明 `ratio`，也沒寫範圍。舊版公開文件寫兩者各 0 到 15。下面是 NB3 胸前燈的結果：
-  - `(3, 3)`：慢慢呼吸。
-  - `ratio` 是 1 時燈很暗（`(1, 1)`、`(12, 1)`），12、15 時很亮（`(1, 12)`、`(15, 15)`），看起來 `ratio` 影響亮度。
-  - `interval` 越大呼吸越慢：`(15, 15)` 比 `(1, 15)` 慢。
-- Unity：`Color` 轉成 0 到 255 的整數後送出，其中 alpha 會轉成 `brightness`。要亮的話，alpha 給 1（`Color.green` 這類內建顏色的 alpha 本來就是 1）。NB3 胸前燈 alpha 設 0 時不亮，設 0.1 時會亮。
+- `brightness`, `r`, `g`, `b`: each 0 to 255. With `brightness` at 20 the light is clearly dimmer.
+- `interval`, `ratio`: the SDK comments only say `interval` is the breathing interval; they do not describe `ratio` or give ranges. The older public documentation says both range from 0 to 15. Results on the NB3 chest light:
+  - `(3, 3)`: slow breathing.
+  - With `ratio` at 1 the light is very dim (`(1, 1)`, `(12, 1)`); at 12 and 15 it is very bright (`(1, 12)`, `(15, 15)`), so `ratio` appears to affect brightness.
+  - A larger `interval` makes the breathing slower: `(15, 15)` is slower than `(1, 15)`.
+- Unity: `Color` is converted to integers from 0 to 255 and sent, with alpha converted to `brightness`. To make the light bright, set alpha to 1 (built-in colors such as `Color.green` already have alpha 1). On the NB3 chest light, alpha 0 gives no light and alpha 0.1 lights up.
 
-## 完整流程：取得控制權、使用、交還
+## Full flow: take control, use, give back
 
-控制 LED 的完整流程有三步。離開畫面時請完成第三步（交還），否則燈會停在 app 設的狀態，見下方「不交還會怎樣」。
+Controlling the LEDs takes three steps. When leaving the screen, complete step 3 (give back); otherwise the lights stay in the state the app set, see "What happens if you do not give control back" below.
 
-1. **取得控制權**：呼叫 `disableSystemLED()`。沒呼叫就設胸前燈紅色，燈不會變紅。
-2. **使用**：對要用的燈呼叫 `enableLed(id, 1)` 打開，再用 `setLedColor` 設顏色，或用 `enableLedBreath` 讓它呼吸。沒呼叫 `enableLed(id, 1)`、只呼叫 `setLedColor` 也會亮。
-3. **交還控制權**：對 LED 1 到 4 各呼叫 `enableLed(id, 0)`，再呼叫 `enableSystemLED()`。建議放在 `onPause()`。
+1. **Take control**: call `disableSystemLED()`. If you set the chest light to red without calling it, the light does not turn red.
+2. **Use**: for each light you want, call `enableLed(id, 1)` to turn it on, then set the color with `setLedColor` or make it breathe with `enableLedBreath`. Calling only `setLedColor` without `enableLed(id, 1)` also lights it.
+3. **Give control back**: call `enableLed(id, 0)` for each of LED 1 to 4, then call `enableSystemLED()`. It is recommended to put this in `onPause()`.
 
-### 不交還會怎樣
+### What happens if you do not give control back
 
-呼叫 `disableSystemLED()` 取得控制權後，如果沒有交還，LED 會一直停在你設的狀態，要等回到首頁才會恢復：切到別的 app 時如此，你的 app 結束了也一樣。
+If you do not give control back after taking it with `disableSystemLED()`, the LEDs stay in the state you set until the robot returns to the home screen. This holds when you switch to another app, and also after your app exits.
 
 ## Android
 
-前提：已照 SKILL.md「快速上手：Android」建立 `mRobot`，而且已經收到 `onWikiServiceStart()`。
+Prerequisite: `mRobot` was created as in "Quick start: Android" in SKILL.md, and `onWikiServiceStart()` has been received.
 
-下面的例子在畫面回到前景且服務就緒時，把臉兩側設成綠色、胸前設成藍色呼吸；離開畫面時交還。
+The example below, when the screen is back in the foreground and the service is ready, sets the sides of the face to green and the chest to blue breathing; it gives control back when leaving the screen.
 
 ```java
 private boolean serviceReady;
 private boolean ledHeld;
 
-// 在 onWikiServiceStart() 裡設 serviceReady = true 並呼叫 takeOverLed()
-// 在 onResume() 裡：if (serviceReady) takeOverLed();
+// In onWikiServiceStart(): set serviceReady = true and call takeOverLed()
+// In onResume(): if (serviceReady) takeOverLed();
 
 private void takeOverLed() {
     if (ledHeld) return;
     ledHeld = true;
 
-    mRobot.disableSystemLED();              // 1. 取得控制權
+    mRobot.disableSystemLED();              // 1. Take control
 
-    mRobot.enableLed(1, 1);                 // 2. 臉兩側：打開、綠色
-    mRobot.setLedColor(1, 255, 0, 255, 0);  //    亮度 255，R=0 G=255 B=0
+    mRobot.enableLed(1, 1);                 // 2. Sides of the face: on, green
+    mRobot.setLedColor(1, 255, 0, 255, 0);  //    brightness 255, R=0 G=255 B=0
 
-    mRobot.enableLed(2, 1);                 //    胸前：打開、藍色、呼吸
+    mRobot.enableLed(2, 1);                 //    Chest: on, blue, breathing
     mRobot.setLedColor(2, 255, 0, 0, 255);
-    mRobot.enableLedBreath(2, 3, 3);        //    (3, 3) 慢慢呼吸；ratio 越大越亮
+    mRobot.enableLedBreath(2, 3, 3);        //    (3, 3) slow breathing; larger ratio is brighter
 }
 
 private void giveBackLed() {
@@ -80,9 +80,9 @@ private void giveBackLed() {
     ledHeld = false;
 
     for (int id = 1; id <= 4; id++) {
-        mRobot.enableLed(id, 0);            // 3. 四個燈都關掉
+        mRobot.enableLed(id, 0);            // 3. Turn off all four lights
     }
-    mRobot.enableSystemLED();               //    再交還控制權
+    mRobot.enableSystemLED();               //    then give control back
 }
 
 @Override
@@ -92,14 +92,14 @@ protected void onPause() {
 }
 ```
 
-- 這些方法都是非同步的，呼叫後馬上返回，指令照呼叫順序送出。
-- 沒有回呼告訴你燈有沒有真的亮。
+- These methods are all asynchronous: they return immediately after the call, and commands are sent in call order.
+- There is no callback telling you whether the light actually came on.
 
 ## Unity
 
-前提：場景裡已經有 SKILL.md「快速上手：Unity」的 `NuwaBootstrap`。
+Prerequisite: the scene already contains the `NuwaBootstrap` from "Quick start: Unity" in SKILL.md.
 
-下面的例子在服務就緒、app 在前景時拿到控制權並點燈；元件停用時交還；app 被切到背景時，在 `OnApplicationPause(true)` 裡自己交還。
+The example below takes control and lights the LEDs when the service is ready and the app is in the foreground; it gives control back when the component is disabled; when the app is sent to the background, it gives control back itself in `OnApplicationPause(true)`.
 
 ```csharp
 using UnityEngine;
@@ -114,11 +114,11 @@ public class LedDemo : MonoBehaviour
         Nuwa.LEDPosition.RightHand,
     };
 
-    bool holding; // 目前是否持有 LED 控制權
+    bool holding; // whether we currently hold LED control
 
     void Update()
     {
-        // 服務就緒、還沒拿控制權時才拿
+        // Take control only when the service is ready and we do not yet hold it
         if (NuwaBootstrap.Ready && !holding)
         {
             TakeOver();
@@ -129,16 +129,16 @@ public class LedDemo : MonoBehaviour
     {
         holding = true;
 
-        Nuwa.disableSystemLED();                                 // 1. 取得控制權
-        Nuwa.enableLed(Nuwa.LEDPosition.Head, true);             // 2. 打開要用的燈
-        Nuwa.setLedColor(Nuwa.LEDPosition.Head, Color.green);    // 3. 設顏色（alpha 當亮度）
+        Nuwa.disableSystemLED();                                 // 1. Take control
+        Nuwa.enableLed(Nuwa.LEDPosition.Head, true);             // 2. Turn on the lights to use
+        Nuwa.setLedColor(Nuwa.LEDPosition.Head, Color.green);    // 3. Set the color (alpha is brightness)
 
         Nuwa.enableLed(Nuwa.LEDPosition.Chest, true);
         Nuwa.setLedColor(Nuwa.LEDPosition.Chest, Color.blue);
-        Nuwa.enableLedBreath(Nuwa.LEDPosition.Chest, 3, 3);      // 呼吸燈：(3, 3) 慢慢呼吸
+        Nuwa.enableLedBreath(Nuwa.LEDPosition.Chest, 3, 3);      // Breathing light: (3, 3) slow breathing
     }
 
-    // 離開前把四個燈都關掉，再把控制權交還
+    // Before leaving, turn off all four lights, then give control back
     void GiveBack()
     {
         if (!holding) return;
@@ -151,7 +151,7 @@ public class LedDemo : MonoBehaviour
         Nuwa.enableSystemLED();
     }
 
-    // 切到別的 app 時，套件不會自動交還，要自己交還
+    // When switching to another app, the package does not give control back automatically; do it yourself
     void OnApplicationPause(bool pauseStatus)
     {
         if (pauseStatus && NuwaBootstrap.Ready) GiveBack();
@@ -164,12 +164,12 @@ public class LedDemo : MonoBehaviour
 }
 ```
 
-- 這個例子沒有訂閱機器人的事件，所以用不到 `NuwaBootstrap.RunOnMainThread`。若你在機器人事件（例如觸碰）裡改 LED，事件不在 Unity 主執行緒上，建議先用 `NuwaBootstrap.RunOnMainThread(...)` 丟回主執行緒再呼叫。
-- 在 Unity Editor 裡執行時，這些方法只印 log，不會有任何燈亮。
-- 套件的 Activity 在按下 **HOME 鍵**時，會自動關掉四個燈並交還控制權。但只有 HOME 鍵會觸發，切到最近任務不會觸發，而「不交還會怎樣」一節的問題，正是切 app 時沒交還。所以要像例子一樣在 `OnApplicationPause(true)` 裡自己交還 LED。切到別的 app 時 Unity 會呼叫 `OnApplicationPause(true)`，在裡面交還後，燈會恢復成系統預設。
+- This example does not subscribe to robot events, so it does not need `NuwaBootstrap.RunOnMainThread`. If you change the LEDs inside a robot event (for example touch), the event is not on the Unity main thread, so it is recommended to post back to the main thread with `NuwaBootstrap.RunOnMainThread(...)` before calling.
+- When running in the Unity Editor, these methods only print logs and no light comes on.
+- When the **HOME key** is pressed, the package's Activity automatically turns off all four lights and gives control back. But only the HOME key triggers this; switching via recent tasks does not, and the problem described in "What happens if you do not give control back" is exactly the case of switching apps without giving control back. So give the LEDs back yourself in `OnApplicationPause(true)`, as the example does. Unity calls `OnApplicationPause(true)` when switching to another app; after you give back there, the lights return to the system default.
 
-## 限制與已知狀況
+## Limitations and known behavior
 
-- **要等服務就緒**：建議在收到 `onWikiServiceStart()` 之後才呼叫。
-- **別的 app 同時要用 LED**：兩個 app 都呼叫 `disableSystemLED()` 設胸前燈時，最後設定的那個 app 的顏色有效，在背景的 app 也蓋得掉前景 app 的顏色。兩個 app 都呼叫 `enableSystemLED()` 交還之後，燈還停在最後設定的顏色，約 6 秒內沒有變回系統的燈。
-- **機型差異**：舊版公開文件寫過「部分機型的臉部與胸前燈不支援呼吸模式」。
+- **Wait for the service to be ready**: it is recommended to call these methods only after receiving `onWikiServiceStart()`.
+- **Another app also uses the LEDs**: when two apps both call `disableSystemLED()` and set the chest light, the color from the app that set last takes effect, and a background app can overwrite the foreground app's color. After both apps call `enableSystemLED()` to give back, the light stays at the last color set and did not return to the system's light within about 6 seconds.
+- **Model differences**: the older public documentation said that "on some models the face and chest lights do not support breathing mode".

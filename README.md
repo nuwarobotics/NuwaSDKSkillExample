@@ -4,7 +4,17 @@
 
 This repo is for developers who want to write apps for NUWA robots. NUWA is a robot brand, and this repo covers two models, NB3 and NB2. The robot itself is an Android device.
 
-The repo contains an Android sample app and a Unity sample app. They show how to make the robot speak, move, light its LEDs, respond to touch, listen for voice commands and track faces. It also contains an SDK guide, called the skill. The skill is written for AI coding assistants (Claude Code, Codex), and people can read it directly too; it is written in Traditional Chinese only. You can build and run the samples without an AI assistant.
+The repo contains an Android sample app and a Unity sample app. They show how to make the robot speak, move, light its LEDs, respond to touch, listen for voice commands and track faces. It also contains an SDK guide, called the skill. The skill is written for AI coding assistants (Claude Code, Codex), and people can read it directly too; it is written in English, with a [Traditional Chinese version](skill/nuwa-robot-sdk.zh-TW/SKILL.md) for reference. You can build and run the samples without an AI assistant.
+
+## Directory layout
+
+| Path | Contents |
+|---|---|
+| [`android/`](android/README.md) | Android sample project |
+| [`unity/`](unity/README.md) | Unity sample project |
+| [`skill/nuwa-robot-sdk/`](skill/nuwa-robot-sdk/SKILL.md) | The skill. `sdk/` holds the SDK file for Android (`.aar`), and the Unity package |
+| [`skill/nuwa-robot-sdk.zh-TW/`](skill/nuwa-robot-sdk.zh-TW/SKILL.md) | Traditional Chinese version of the skill, for reference. The English version is authoritative |
+| `i18n/` | Other language versions of this README |
 
 ## Model names
 
@@ -21,7 +31,7 @@ Next, decide whether to develop with Android or Unity. We suggest starting with 
 
 ## Get started
 
-1. Connect the robot to your computer with a USB cable or over Wi‑Fi. The connection uses adb. See the "連上機器人（adb）" (Connect to the robot) section of the skill: [SKILL.md](skill/nuwa-robot-sdk/SKILL.md#連上機器人adb).
+1. Connect the robot to your computer with a USB cable or over Wi‑Fi. The connection uses adb. See the "Connect to the robot (adb)" section of the skill: [SKILL.md](skill/nuwa-robot-sdk/SKILL.md#connect-to-the-robot-adb).
 2. Build and install by following the README for your platform: [Android](android/README.md), [Unity](unity/README.md).
 
 ## Known limitation and project settings
@@ -48,15 +58,6 @@ Run one of these commands from the repo root:
   mkdir -p ~/.agents/skills && cp -R skill/nuwa-robot-sdk ~/.agents/skills/
   ```
   You should then see `~/.agents/skills/nuwa-robot-sdk/SKILL.md`. Invoke it with `$nuwa-robot-sdk`.
-
-## Directory layout
-
-| Path | Contents |
-|---|---|
-| `android/` | Android sample project |
-| `unity/` | Unity sample project |
-| `skill/nuwa-robot-sdk/` | The skill. `sdk/` holds the SDK file for Android (`.aar`), and the Unity package |
-| `i18n/` | Other language versions of this README |
 
 ## License
 

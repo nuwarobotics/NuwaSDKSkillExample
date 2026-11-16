@@ -35,13 +35,20 @@ public class VoiceGreetingsTest {
         assertArrayEquals(new String[]{"good morning", "how are you"}, VoiceGreetings.Lang.EN.phrases());
     }
 
-    @Test public void menuOrderAndGrammarNamesAreStable() {
-        assertEquals("en", VoiceGreetings.Lang.values()[0].tag);
-        assertEquals("zh-TW", VoiceGreetings.Lang.values()[1].tag);
-        assertEquals("zh-CN", VoiceGreetings.Lang.values()[2].tag);
-        assertEquals("ja", VoiceGreetings.Lang.values()[3].tag);
-        for (VoiceGreetings.Lang lang : VoiceGreetings.Lang.values())
+    @Test public void tagsAndGrammarNamesAreValidAndUnique() {
+        java.util.Set<String> tags = new java.util.HashSet<>(), names = new java.util.HashSet<>();
+        for (VoiceGreetings.Lang lang : VoiceGreetings.Lang.values()) {
+            assertTrue(lang.name(), tags.add(lang.tag));
+            assertTrue(lang.name(), names.add(lang.grammarName));
             assertTrue(lang.grammarName, lang.grammarName.matches("[a-z]+"));
+        }
+    }
+
+    @Test public void scriptTakesPriorityOverRegion() {
+        assertEquals(VoiceGreetings.Lang.ZH_CN, of("zh-Hans-TW"));
+        assertEquals(VoiceGreetings.Lang.ZH_TW, of("zh-Hant-CN"));
+        assertEquals(VoiceGreetings.Lang.EN, of("nan-TW"));
+        assertEquals(VoiceGreetings.Lang.EN, of("hak-TW"));
     }
 
     @Test public void normalizeIgnoresCaseSpacesAndTrailingPunctuation() {

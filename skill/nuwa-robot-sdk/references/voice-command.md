@@ -1,105 +1,107 @@
-# 聽指令（指令辨識）
+# Command recognition (voice commands)
 
-先告訴機器人一組詞句（例如「開燈」「關燈」「跳舞」），機器人聽到其中一句，就回報聽到的是哪一句。這組詞句本文稱為「詞句組」，SDK 裡叫「文法」。聽到的不是詞句組裡的句子時，機器人改回報雲端轉出的文字。
+First give the robot a set of phrases (for example "開燈" ("turn on the light"), "關燈" ("turn off the light"), "跳舞" ("dance")). When the robot hears one of them, it reports which one it heard. This document calls the set a "phrase set"; the SDK calls it a "grammar". When what the robot hears is not in the phrase set, it reports the text transcribed by the cloud instead.
 
-## 支援的方法
+## Supported methods
 
-下表是這個功能能用的全部方法。表外的方法（包括 SDK 和 Unity 套件裡看得到的其他文法相關方法）不在支援範圍內，不應使用。
+The table below lists all the methods this feature can use. Methods outside the table (including other grammar-related methods visible in the SDK and the Unity package) are out of scope and should not be used.
 
-| 要做的事 | Android（`NuwaRobotAPI`） | Unity（`Nuwa`） |
+| Task | Android (`NuwaRobotAPI`) | Unity (`Nuwa`) |
 |---|---|---|
-| 建立詞句組（名稱＋一組詞句） | `new SimpleGrammarData(String grammar)`、`addSlot(String... cmds)`、`updateBody()`，再 `createGrammar(String grammar_id, String grammar_string)` | `Nuwa.prepareGrammarToRobot(string name, string[] values)` |
-| 詞句組建好的通知 | `VoiceEventListener.onGrammarState(boolean isError, String info)` | 事件 `Nuwa.onGrammarState`（`Action<bool, string>`） |
-| 開始聽 | `startMixUnderstand()` | `Nuwa.startMixUnderstand()` |
-| 聽到結果的通知 | `VoiceEventListener.onMixUnderstandComplete(boolean isError, ResultType type, String json)` | 三個事件：`Nuwa.onLocalCommandComplete`（`Action<string>`）、`Nuwa.onMixUnderstandComplete`（`Action<bool, ResultType, string>`）、`Nuwa.onLocalCommandException`（`Action<ResultType, string>`），分工見下方 Unity 一節 |
-| 從結果取出聽到的那句 | `VoiceResultJsonParser.parseVoiceResult(String json)` | `new Nuwa.NuwaVoiceRecognition(json).result` |
-| 停止收音 | `stopListen()` | `Nuwa.stopListen()` |
+| Create a phrase set (name plus a set of phrases) | `new SimpleGrammarData(String grammar)`, `addSlot(String... cmds)`, `updateBody()`, then `createGrammar(String grammar_id, String grammar_string)` | `Nuwa.prepareGrammarToRobot(string name, string[] values)` |
+| Notification that the phrase set is ready | `VoiceEventListener.onGrammarState(boolean isError, String info)` | Event `Nuwa.onGrammarState` (`Action<bool, string>`) |
+| Start listening | `startMixUnderstand()` | `Nuwa.startMixUnderstand()` |
+| Notification of the result | `VoiceEventListener.onMixUnderstandComplete(boolean isError, ResultType type, String json)` | Three events: `Nuwa.onLocalCommandComplete` (`Action<string>`), `Nuwa.onMixUnderstandComplete` (`Action<bool, ResultType, string>`), `Nuwa.onLocalCommandException` (`Action<ResultType, string>`); see the Unity section below for what each does |
+| Extract the heard phrase from the result | `VoiceResultJsonParser.parseVoiceResult(String json)` | `new Nuwa.NuwaVoiceRecognition(json).result` |
+| Stop listening | `stopListen()` | `Nuwa.stopListen()` |
 
 ## Android
 
-前提：已照 SKILL.md「快速上手：Android」建立 `mRobot`，而且已經收到 `onWikiServiceStart()`。
+Prerequisite: `mRobot` has been created as in SKILL.md "Quick start: Android", and `onWikiServiceStart()` has been received.
 
-### 聽到指令，再做下一件事
+### Hear a command, then do the next thing
 
-1. 註冊語音事件。整個 app 只能有一個語音事件監聽者，再註冊一次會蓋掉前一個。所以如果同一個 app 也要念話（見 `tts.md`），`onTTSComplete` 和下面的方法要寫在同一個 `VoiceEventCallback` 裡。
+1. Register the voice event listener. An app can have only one voice event listener; registering again replaces the previous one. So if the same app also speaks (see `tts.md`), put `onTTSComplete` and the methods below in the same `VoiceEventCallback`.
    ```java
    mRobot.registerVoiceEventListener(new VoiceEventCallback() {
        @Override
        public void onGrammarState(boolean isError, String info) {
            if (isError) {
-               Log.e(TAG, "詞句組建立失敗：" + info);
+               Log.e(TAG, "Phrase set creation failed: " + info);
                return;
            }
-           // 詞句組建好了，才能開始聽。這裡丟到主執行緒再呼叫
+           // The phrase set is ready, so listening can start. Post to the main thread before calling
            mMainHandler.post(() -> mRobot.startMixUnderstand());
        }
 
        @Override
        public void onMixUnderstandComplete(boolean isError, VoiceEventListener.ResultType type, String json) {
            if (isError) {
-               Log.w(TAG, "沒有辨識到：" + json);
+               Log.w(TAG, "Nothing recognized: " + json);
                return;
            }
            String heard = VoiceResultJsonParser.parseVoiceResult(json);
            if (type == VoiceEventListener.ResultType.LOCAL_COMMAND) {
-               // heard 就是詞句組裡的某一句，例如 "開燈"
+               // heard is one phrase from the phrase set, for example "開燈" ("turn on the light")
            } else if (type == VoiceEventListener.ResultType.UNDERSTAND) {
-               // 聽到的不在詞句組裡，heard 是雲端轉出的文字
+               // What was heard is not in the phrase set; heard is the text transcribed by the cloud
            }
        }
    });
    ```
-   其中 `mMainHandler` 是 `new Handler(Looper.getMainLooper())`。
-2. 建立詞句組：在 `onWikiServiceStart()` 裡（服務就緒後）呼叫。這個方法會馬上返回，結果在步驟 1 的 `onGrammarState` 通知。
+   Here `mMainHandler` is `new Handler(Looper.getMainLooper())`.
+2. Create the phrase set: call it inside `onWikiServiceStart()` (once the service is ready). The method returns immediately; the result arrives in `onGrammarState` from step 1.
    ```java
-   SimpleGrammarData data = new SimpleGrammarData("demo");   // 名稱只能用小寫英文字母
-   data.addSlot("開燈", "關燈", "跳舞");                       // 可以呼叫多次，每次加幾句都行
+   SimpleGrammarData data = new SimpleGrammarData("demo");   // The name may only use lowercase English letters
+   data.addSlot("開燈", "關燈", "跳舞");                       // "turn on the light", "turn off the light", "dance"; can be called multiple times, any number of phrases each time
    data.updateBody();
    mRobot.createGrammar(data.grammar, data.body);
    ```
-3. 收到 `onGrammarState(false, "ok")` 後，步驟 1 的程式會呼叫 `startMixUnderstand()`。結果從 `onMixUnderstandComplete(false, type, json)` 來，用 `type` 分辨：`ResultType.LOCAL_COMMAND` 是詞句組裡的一句，`ResultType.UNDERSTAND` 是雲端轉出的文字。
+3. After `onGrammarState(false, "ok")` arrives, the code from step 1 calls `startMixUnderstand()`. The result comes from `onMixUnderstandComplete(false, type, json)`; use `type` to tell them apart: `ResultType.LOCAL_COMMAND` is a phrase from the phrase set, and `ResultType.UNDERSTAND` is text transcribed by the cloud.
 
-`json` 裡有很多欄位，只需要 `result`（聽到的那一句或轉出的文字），用 `VoiceResultJsonParser.parseVoiceResult(json)` 取。取不到時這個方法回傳空字串。
+`json` has many fields; you only need `result` (the phrase heard or the transcribed text). Get it with `VoiceResultJsonParser.parseVoiceResult(json)`. When it cannot be extracted, this method returns an empty string.
 
-### 停止
+### Stop
 
 ```java
 mRobot.stopListen();
 ```
 
-依 SDK 註解，`stopListen()` 會停掉目前的收音，涵蓋 `startMixUnderstand` 和 `startSpeech2Text`。
+Per the SDK comments, `stopListen()` stops the current listening, covering both `startMixUnderstand` and `startSpeech2Text`.
 
-- 離開使用語音的畫面或 app 時，建議先呼叫一次，避免機器人繼續收音。
-- 要換另一種收音方式（例如從聽指令換成語音轉文字）之前，建議先呼叫一次。同一時間只做一種收音。
+- When leaving a screen or the app that uses voice, we recommend calling it once first so the robot does not keep listening.
+- Before switching to another listening mode (for example from voice commands to speech-to-text), we recommend calling it once first. Run only one listening mode at a time.
 
-## 詞句的寫法
+## Phrase rules
 
-下面是詞句組的名稱和每一句的寫法規則，方法名稱是 Android 的；Unity 的 `Nuwa.prepareGrammarToRobot` 在內部做同樣的事。
+These are the rules for the phrase set name and for each phrase. The method names are the Android ones; Unity's `Nuwa.prepareGrammarToRobot` does the same thing internally.
 
-- **名稱**：只能用小寫英文字母，不要數字、底線或空格。
-- **每一句**：不能含這些字元：`!` `<` `>` `|` `[` `]` `:` `(` `)` `/` `*` `;`，也不能含換行和 Tab。含有的句子會被略過，只在 Android log 印一行錯誤（tag 是 `GrammarData`），不會丟例外。所有句子都被略過時，`addSlot` 回傳 `false`。空字串和 `null` 也一樣被略過。
-- **至少放一句有效的詞句**，否則 `updateBody()` 回傳 `false`、`data.body` 是空的。
-- **用哪種語言寫**：詞句應用機器人販售地區的語言，系統語言也設成這個語言。
-  - 台灣販售的機器：系統語言是繁中（`zh-TW`）時，「早安」辨識得到；英文（`en-US`）時，「good morning」辨識得到。
-  - 日本販售的機器：系統語言是日文（`ja-JP`）時，「おはよう」辨識得到。
-  - 在簡體中文地區販售的機器：系統語言是簡中（`zh-CN`）時，「早上好」辨識得到。
-  - 系統語言改成其他地區的語言時（例如台灣販售的機器改成日文或簡中），機器人不會開始聽，app 收不到任何通知，只能等逾時。所以 app 應自己設逾時，不要一直等通知。
-- **同一個名稱再建一次會覆蓋**：舊詞句會被拿掉。要改詞句時，用同一個名稱重建一次即可。
+- **Name**: lowercase English letters only; no digits, underscores or spaces.
+- **Each phrase**: must not contain these characters: `!` `<` `>` `|` `[` `]` `:` `(` `)` `/` `*` `;`, nor newlines or tabs. A phrase containing any of them is skipped, with only one error line in the Android log (tag `GrammarData`) and no exception thrown. When all phrases are skipped, `addSlot` returns `false`. Empty strings and `null` are skipped the same way.
+- **Include at least one valid phrase**, otherwise `updateBody()` returns `false` and `data.body` is empty.
+- **Which language to use**: write the phrases in the language of the region where the robot is sold, and set the system language to that language.
+  - Robots sold in Taiwan: with the system language set to Traditional Chinese (`zh-TW`), "早安" ("good morning") is recognized; with English (`en-US`), "good morning" is recognized.
+  - Robots sold in Japan: with the system language set to Japanese (`ja-JP`), "おはよう" ("good morning") is recognized.
+  - Robots sold in Simplified Chinese regions: with the system language set to Simplified Chinese (`zh-CN`), "早上好" ("good morning") is recognized.
+  - When the system language is changed to the language of another region (for example, a robot sold in Taiwan set to Japanese or Simplified Chinese), the robot does not start listening and the app receives no notification, only a timeout. The app should therefore set its own timeout instead of waiting for a notification indefinitely.
+  - The robot's Settings also has a separate "Voice language" page next to the display language. The options on that page depend on the sales region; for example, robots sold in Taiwan offer `en-US`, `zh-TW`, `nan-TW` and `hak-TW`. When troubleshooting, check both the display language and the voice language.
+  - We recommend reading the system language once when the app starts (a standard Android feature, not a NUWA SDK method). Read it independently of any app-specific language setting: in Java use `Resources.getSystem().getConfiguration().getLocales().get(0)`, because `java.util.Locale.getDefault()` may return the app's language instead once the app sets its own language. When troubleshooting, you can ask the user to restore a system language that previously worked on the robot; this guide does not cover changing the system language from an app. Still set your own timeout, because the user may ignore the message.
+- **Creating a set again under the same name overwrites it**: the old phrases are removed. To change the phrases, just recreate the set under the same name.
 
 ## Unity
 
-前提：場景裡已經有 SKILL.md「快速上手：Unity」的 `NuwaBootstrap`。Unity 的 `Nuwa.prepareGrammarToRobot(name, values)` 在內部做的事，等於上面 Android 的「`SimpleGrammarData` 加句子、`updateBody()`、`createGrammar`」。
+Prerequisite: the scene already has the `NuwaBootstrap` from SKILL.md "Quick start: Unity". What Unity's `Nuwa.prepareGrammarToRobot(name, values)` does internally equals the Android steps above: add phrases with `SimpleGrammarData`, `updateBody()`, `createGrammar`.
 
-在 Unity Editor 裡執行時，這個功能**完全不會觸發任何事件**，只印 log（例如 `Nuwa.startMixUnderstand();`）。所以下面的例子在 Editor 裡建完詞句組就停住：Editor 不會送出 `onGrammarState`，要在機器人上驗證後續流程。
+When running in the Unity Editor, this feature **triggers no events at all** and only prints a log (for example `Nuwa.startMixUnderstand();`). So the example below stops after creating the phrase set in the Editor: the Editor never sends `onGrammarState`, so verify the rest of the flow on the robot.
 
-下面的例子在服務就緒後建立詞句組，建好後開始聽，聽到就印 log。
+The example below creates the phrase set once the service is ready, starts listening after it is created, and logs what it hears.
 
 ```csharp
 using UnityEngine;
 
 public class VoiceCommandSample : MonoBehaviour
 {
-    // 要讓機器人聽懂的幾句話。每一句不要含 ! < > | [ ] : ( ) / * ; 這些符號
+    // The phrases the robot should understand (開燈 = turn on the light, 關燈 = turn off the light, 跳舞 = dance). Each phrase must not contain ! < > | [ ] : ( ) / * ;
     static readonly string[] Phrases = { "開燈", "關燈", "跳舞" };
 
     bool prepared;
@@ -107,9 +109,9 @@ public class VoiceCommandSample : MonoBehaviour
     void OnEnable()
     {
         Nuwa.onGrammarState += OnGrammarState;
-        Nuwa.onLocalCommandComplete += OnLocalResult;       // 聽到的是詞句組裡的一句
-        Nuwa.onMixUnderstandComplete += OnCloudResult;      // 聽到的不在詞句組裡，雲端轉出的文字
-        Nuwa.onLocalCommandException += OnFailed;           // 失敗或沒結果
+        Nuwa.onLocalCommandComplete += OnLocalResult;       // What was heard is one phrase from the phrase set
+        Nuwa.onMixUnderstandComplete += OnCloudResult;      // What was heard is not in the phrase set; text transcribed by the cloud
+        Nuwa.onLocalCommandException += OnFailed;           // Failure or no result
     }
 
     void OnDisable()
@@ -125,22 +127,22 @@ public class VoiceCommandSample : MonoBehaviour
         if (NuwaBootstrap.Ready && !prepared)
         {
             prepared = true;
-            // 詞句組的名稱只能用小寫英文字母
+            // The phrase set name may only use lowercase English letters
             Nuwa.prepareGrammarToRobot("demo", Phrases);
         }
     }
 
-    // 機器人的事件不在 Unity 主執行緒上送進來，先丟回主執行緒再處理
+    // Robot events do not arrive on the Unity main thread; post them back to the main thread first
     void OnGrammarState(bool isError, string info)
     {
         NuwaBootstrap.RunOnMainThread(() =>
         {
-            if (isError) { Debug.LogError("詞句組建立失敗：" + info); return; }
-            StartMixOnAndroidUiThread(); // 詞句組建好之後才開始收音
+            if (isError) { Debug.LogError("Phrase set creation failed: " + info); return; }
+            StartMixOnAndroidUiThread(); // Start listening only after the phrase set is ready
         });
     }
 
-    // Unity 主執行緒不是 Android 的 UI 執行緒，所以轉過去再呼叫
+    // The Unity main thread is not the Android UI thread, so switch over before calling
     static void StartMixOnAndroidUiThread()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -157,22 +159,22 @@ public class VoiceCommandSample : MonoBehaviour
     void OnLocalResult(string json)
     {
         NuwaBootstrap.RunOnMainThread(() =>
-            Debug.Log("詞句組裡的一句：" + new Nuwa.NuwaVoiceRecognition(json).result));
+            Debug.Log("A phrase from the phrase set: " + new Nuwa.NuwaVoiceRecognition(json).result));
     }
 
     void OnCloudResult(bool isError, Nuwa.ResultType type, string json)
     {
         NuwaBootstrap.RunOnMainThread(() =>
-            Debug.Log("雲端轉出的文字：" + new Nuwa.NuwaVoiceRecognition(json).result));
+            Debug.Log("Text transcribed by the cloud: " + new Nuwa.NuwaVoiceRecognition(json).result));
     }
 
     void OnFailed(Nuwa.ResultType type, string json)
     {
         NuwaBootstrap.RunOnMainThread(() =>
-            Debug.LogWarning("沒有結果。type=" + type + " 內容=" + json));
+            Debug.LogWarning("No result. type=" + type + " content=" + json));
     }
 
-    // 掛在按鈕上，或在離開畫面時呼叫
+    // Attach to a button, or call when leaving the screen
     public void StopListening()
     {
         if (NuwaBootstrap.Ready) Nuwa.stopListen();
@@ -180,31 +182,33 @@ public class VoiceCommandSample : MonoBehaviour
 }
 ```
 
-### Unity 的三個結果事件怎麼分工
+### How Unity's three result events divide the work
 
-Unity 套件把 Android 的單一 `onMixUnderstandComplete` 拆成三個事件：
+The Unity package splits Android's single `onMixUnderstandComplete` into three events:
 
-| 機器人回報的是 | 觸發的 Unity 事件 |
+| What the robot reports | Unity event triggered |
 |---|---|
-| 詞句組裡的一句（`isError` 為 false、`LOCAL_COMMAND`） | `Nuwa.onLocalCommandComplete(json)`；如果 `json` 是空的，改觸發 `onLocalCommandException` |
-| 雲端轉出的文字（`isError` 為 false、`UNDERSTAND`） | `Nuwa.onMixUnderstandComplete(isError, type, json)`，**只有這種結果會觸發這個事件** |
-| 失敗（`isError` 為 true） | `Nuwa.onLocalCommandException(type, json)` |
+| A phrase from the phrase set (`isError` false, `LOCAL_COMMAND`) | `Nuwa.onLocalCommandComplete(json)`; if `json` is empty, `onLocalCommandException` is triggered instead |
+| Text transcribed by the cloud (`isError` false, `UNDERSTAND`) | `Nuwa.onMixUnderstandComplete(isError, type, json)`; **only this kind of result triggers this event** |
+| Failure (`isError` true) | `Nuwa.onLocalCommandException(type, json)` |
 
-三個都要訂，否則雲端結果或失敗會被默默忽略。
+Subscribe to all three, otherwise cloud results or failures are silently ignored.
 
-### Unity 的其他注意事項
+### Other Unity notes
 
-- 開始聽要在哪個執行緒呼叫：`Nuwa.startMixUnderstand()` 在 Unity 套件的包裝層裡直接轉呼叫 SDK，沒有切換執行緒，而 Unity 的主執行緒不一定是 Android 的 UI 執行緒。所以上面的例子用 `runOnUiThread` 轉到 Android 的 UI 執行緒再呼叫。
-- 真人說出詞句組裡的一句後，收到 `Nuwa.onLocalCommandComplete`，`result` 是說出的那一句。
-- `NuwaVoiceRecognition` 只讀 JSON 裡的 `result` 欄位，其他欄位會被忽略。如果 JSON 解析失敗，它會用 `Debug.LogError` 印錯誤並回傳空的結果。
+- Which thread to call start-listening on: `Nuwa.startMixUnderstand()` forwards directly to the SDK in the Unity package's wrapper layer without switching threads, and Unity's main thread is not necessarily Android's UI thread. So the example above uses `runOnUiThread` to switch to the Android UI thread before calling.
+- After a person says a phrase from the phrase set, `Nuwa.onLocalCommandComplete` fires and `result` is the phrase that was said.
+- `NuwaVoiceRecognition` reads only the `result` field in the JSON; other fields are ignored. If JSON parsing fails, it prints an error with `Debug.LogError` and returns an empty result.
 
-## 限制與已知狀況
+## Limitations and known behavior
 
-- **要等服務就緒**：建議在收到 `onWikiServiceStart()` 之後才建立詞句組或開始聽。
-- **要等詞句組建好**：`createGrammar` 是非同步的，要等 `onGrammarState` 成功再 `startMixUnderstand`。
-- **要聽下一句**：建議再呼叫一次 `startMixUnderstand()`。
-- **沒有結果時**：app 應自己設逾時，不要一直等通知。收到失敗通知（Android 是 `isError` 為 true，Unity 是 `onLocalCommandException`）後要讓人再說一次時，建議再呼叫一次 `startMixUnderstand()`。
-- **需不需要網路**：詞句組裡的句子，NB3 是本機辨識，NB2 是雲端辨識。詞句組以外的話由雲端轉成文字，需要連網。
-- **同時只做一種收音**：換成語音轉文字前建議先 `stopListen()`，見「停止」。
-- **離開畫面或 app**：建議呼叫 `stopListen()`，見「停止」。
-
+- **Wait for the service to be ready**: it is recommended to create the phrase set or start listening only after `onWikiServiceStart()` is received.
+- **Wait for the phrase set to be created**: `createGrammar` is asynchronous; wait for a successful `onGrammarState` before `startMixUnderstand`.
+- **To hear the next phrase**: we recommend calling `startMixUnderstand()` again.
+- **When there is no result**: the app should set its own timeout instead of waiting for a notification indefinitely. After a failure notification (Android: `isError` true; Unity: `onLocalCommandException`), to let the person speak again, we recommend calling `startMixUnderstand()` again.
+- **A timeout does not identify the cause**: this guide lists no notification that listening has started, so the app cannot tell "listening never started" from "listening started and nothing was heard"; both appear as no result. After the call to `startMixUnderstand()` returns, listening is not confirmed.
+- **The sample apps use a 20-second deadline**: it covers both phrase-set preparation and listening. This deadline is set by the apps.
+- **The samples' English fallback is not a recognition claim**: the samples use the English phrases for every language they do not list, including `nan-TW` and `hak-TW` if either is returned as the system language. This means the sample has a phrase set for that case, not that the robot recognizes English in that setting.
+- **Whether a network is needed**: for phrases in the phrase set, NB3 recognizes locally and NB2 recognizes in the cloud. Speech outside the phrase set is transcribed by the cloud and needs a network connection.
+- **Only one listening mode at a time**: before switching to speech-to-text, we recommend calling `stopListen()` first; see "Stop".
+- **Leaving the screen or the app**: we recommend calling `stopListen()`; see "Stop".
