@@ -428,7 +428,8 @@ Unity 套件另外有讀語系和機型資訊的小工具：`NuwaLocalization.Ge
 | 播完動作後 app 畫面看起來正常，按鈕卻點不到 | `motionPlay` 的第二個參數傳了 `true`：動作視窗蓋住整個螢幕，播完不會自己關 | 沒有影片的動作傳 `false`；要傳 `true` 時，在 `onCompleteOfMotionPlay` 裡呼叫 `hideWindow(false)`。Unity 不應把 `autoFadein` 設成 `true`。見 `references/motion.md`「`show` 參數怎麼選」 |
 | 離開 app 後，燈還停在 app 設的顏色 | 沒有交還 LED 控制權 | 見「離開 app 前的收尾規則」的交還 LED |
 | 呼叫 `showFace()` 後沒有出現表情臉 | 表情臉服務還沒連上 | 等 `UnityFaceManager().isServiceConnected()` 回傳 true 再呼叫 |
-| 語音轉文字回傳 `_VOICETIMEOUT_`，`isError` 為 true | 開始收音後約 12 秒內，沒偵測到有人開始說話 | 讓說話的人靠近機器人再試。用電腦喇叭播放錄音時偵測不到 |
+| 語音轉文字或聽命令回傳 `_VOICETIMEOUT_`，`isError` 為 true | 開始收音後約 12 秒內，沒偵測到有人開始說話；有人說話，但周圍一直有聲音（播放影片、旁人交談、風扇）或離機器人太遠，雲端辨識不出字；或機器人網路斷了，雲端沒有回傳結果 | 讓說話的人靠近並面對機器人，把附近電腦和手機靜音，再試一次。用電腦喇叭播放錄音時偵測不到。仍然逾時，照下一列檢查機器人的網路 |
+| 聽命令（`onMixUnderstandComplete`）回傳 `isError` 為 true，內容是 `GC_ERROR_API init ERROR` | 雲端辨識還沒準備好：機器人連不上網路，或剛開機、還沒登入雲端服務 | 確認機器人連得上網際網路（例如 `adb shell ping -c 1 speech.googleapis.com`）。連不上時，把機器人的 Wi-Fi 關掉再打開，等約 30 秒再試。機器人剛開機時，先等約 30 秒再開始收音 |
 | 開始聽指令後沒有反應，也收不到任何通知 | 系統語言不是機器人販售地區的語言（例如台灣販售的機器改成日文或簡中） | 系統語言設回販售地區的語言，詞句也用這個語言；排查時也檢查另外的「語音語言」設定；app 自己設逾時。見 `references/voice-command.md`「詞句的寫法」 |
 | Unity：開始臉部追蹤後，畫面上的按鈕按不動 | 相機服務的視窗取得焦點，Unity UI 失去焦點後忽略觸控 | 失焦時把 EventSystem 的焦點設回來。見 `references/camera.md`「相機啟動後的輸入焦點處理」 |
 | Unity：拍機器人，app 收不到觸碰事件 | app 沒有自己呼叫 `Nuwa.requestSensor` | 服務就緒後自己呼叫一次。見 `references/touch.md` |

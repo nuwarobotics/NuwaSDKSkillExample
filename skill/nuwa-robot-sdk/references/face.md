@@ -13,6 +13,7 @@ The table below lists every method this feature supports. Methods not in the tab
 | Hide the face | `mRobot.UnityFaceManager().hideFace()` | `Nuwa.HideFace()` |
 | Play a face animation and get notified when it finishes | `mRobot.UnityFaceManager().playMotion(String json, IonCompleteListener listener)` | `Nuwa.PlayMotion(string motionName)` |
 | Notification that a face animation finished | `IonCompleteListener.onComplete(String)` | Event `Nuwa.onFacePlayMotionComplete` (`Action<bool>`) |
+| Play an expression by name (no finish notification) | `mRobot.playFaceAnimation(String animation)` | (not available in Unity) |
 | Start moving the mouth | `mRobot.mouthOn(long speed)` | `Nuwa.MouthOn()` |
 | Stop the mouth | `mRobot.mouthOff()` | `Nuwa.MouthOff()` |
 | Move the mouth with an emotion | `mRobot.mouthEmotionOn(long moveSpeed, int mouthOnType)` | (not available in Unity) |
@@ -21,12 +22,28 @@ The SDK has a method that changes the face's size and position (`changeWindowSiz
 
 ## Face animation names
 
+`playMotion` and `playFaceAnimation` use two different sets of names; a name for one does not work with the other.
+
 You must specify the animation name for `playMotion` yourself; the SDK ships no list of names. These two names appear in examples:
 
 - `001_A1_TFaceL`: plays, and `onComplete` is received when it finishes, with this name as the argument. The examples in this document use it.
 - `J2_Hug`: the example name for `playMotion` in the Android SDK comments. No `onComplete` arrives even after waiting 8 seconds, the same as a name that does not exist, so it is not recommended to use it.
 
-`playFaceAnimation` is not supported. Every name tried on NB3 had no effect: with `playFaceAnimation("001_A1_TFaceL")` and `playFaceAnimation("666_RE_Bye")` the face did not change, while the same `001_A1_TFaceL` plays with `playMotion`.
+`playFaceAnimation` takes an expression name. The official [expression preview page](https://developer-docs.nuwarobotics.com/sdk/kebbi_emoji_preview/showPic.html) lists 14 expressions and shows what each one looks like. The page shows short names such as `TTS_JoyA`; in code, add the character number `001_` in front:
+
+| Emotion | Name to pass to `playFaceAnimation` |
+|---|---|
+| Anger | `001_TTS_AngerA`, `001_TTS_AngerB` |
+| Contempt | `001_TTS_Contempt` |
+| Disgust | `001_TTS_Disgust` |
+| Fear | `001_TTS_Fear` |
+| Joy | `001_TTS_JoyA`, `001_TTS_JoyB`, `001_TTS_JoyC` |
+| Calm | `001_TTS_PeaceA`, `001_TTS_PeaceB`, `001_TTS_PeaceC` |
+| Sadness | `001_TTS_SadnessA`, `001_TTS_SadnessB` |
+| Surprise | `001_TTS_Surprise` |
+
+- Do not add anything after the name. `001_TTS_JoyA_002` in the preview page's source is the file name of the preview image; passed to `playFaceAnimation`, it finds no animation.
+- Characters 002, 003, 007, and 008 have the same 14 expressions. The face service replaces the leading number with the number of the character currently set on the robot, so `001_TTS_JoyA` plays the current character's JoyA. You do not need to change the names when the user switches characters.
 
 ## Android
 
@@ -93,6 +110,23 @@ mRobot.UnityFaceManager().playMotion("001_A1_TFaceL", new IonCompleteListener.St
 - If you still want the face shown after the animation finishes, it is recommended to call `showFace()` again, because about 1 second after it finishes the face retracts by itself and reveals the app screen; with a name that does not exist (`J2_Hug`) it is the same, and the face retracts shortly after the call.
 - In Unity, the face stays after `Nuwa.PlayMotion` finishes.
 
+### Playing an expression by name
+
+Show the face first as in "Showing the face: wait for the face service to connect", then pass the expression name (see "Face animation names"):
+
+```java
+mRobot.UnityFaceManager().showFace();
+mRobot.playFaceAnimation("001_TTS_JoyB");
+```
+
+- `playFaceAnimation` has no finish notification. To move on to the next step or hide the face, decide the timing yourself, then call `hideFace()`.
+- To return to the normal face after an expression, play the idle animation `idle`. This name takes no character number:
+
+  ```java
+  mRobot.playFaceAnimation("idle");
+  ```
+- If the name does not exist, the face does not change and the app receives no error; logcat shows `cannot find animName: <name>` under the `Unity` tag, which you can use to check for a misspelled name.
+
 ### Mouth movement
 
 ```java
@@ -101,6 +135,7 @@ mRobot.mouthOn(100);    // the mouth starts moving; the smaller the number, the 
 mRobot.mouthOff();      // the mouth stops
 ```
 
+- It is recommended to move the mouth only while the face is playing the idle animation `idle`. If a `playFaceAnimation` expression is playing, play `idle` first (see "Playing an expression by name"), then call `mouthOn` or `mouthEmotionOn`.
 - `speed` is the interval (in milliseconds) between mouth images. The SDK comment recommends 50 (fastest) to 100 (slowest).
 - After a sentence is spoken, close the mouth yourself: call `mouthOff()` in `onTTSComplete` (see tts.md for how). The mouth keeps moving until you call `mouthOff()`; it does not stop by itself when a sentence ends.
 - When you call `startTTS`, the system does not move the mouth by itself, even when the face is shown. To move the mouth, call `mouthOn` yourself.

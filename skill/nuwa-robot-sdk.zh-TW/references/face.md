@@ -13,6 +13,7 @@
 | 隱藏臉 | `mRobot.UnityFaceManager().hideFace()` | `Nuwa.HideFace()` |
 | 播臉部動畫，並在播完時通知 | `mRobot.UnityFaceManager().playMotion(String json, IonCompleteListener listener)` | `Nuwa.PlayMotion(string motionName)` |
 | 臉部動畫播完的通知 | `IonCompleteListener.onComplete(String)` | 事件 `Nuwa.onFacePlayMotionComplete`（`Action<bool>`） |
+| 依表情名稱播表情（沒有播完通知） | `mRobot.playFaceAnimation(String animation)` | （Unity 沒有） |
 | 嘴巴開始動 | `mRobot.mouthOn(long speed)` | `Nuwa.MouthOn()` |
 | 嘴巴停止 | `mRobot.mouthOff()` | `Nuwa.MouthOff()` |
 | 嘴巴帶情緒地動 | `mRobot.mouthEmotionOn(long moveSpeed, int mouthOnType)` | （Unity 沒有） |
@@ -21,12 +22,28 @@ SDK 裡有改臉的大小和位置的方法（`changeWindowSizeAndPosition`）�
 
 ## 臉部動畫名稱
 
+`playMotion` 和 `playFaceAnimation` 用的是兩套不同的名稱，不能互換。
+
 `playMotion` 的動畫名稱要自己指定，SDK 沒有附名稱清單。下面兩個名稱是範例裡出現過的：
 
 - `001_A1_TFaceL`：播得出來，播完收到 `onComplete`，參數就是這個名稱。本文件的例子用這個。
 - `J2_Hug`：Android SDK 註解裡 `playMotion` 的範例名稱。等 8 秒都沒有收到 `onComplete`，跟不存在的名稱一樣，不建議使用。
 
-`playFaceAnimation` 不列入支援。NB3 上試過的名稱都沒有反應：`playFaceAnimation("001_A1_TFaceL")`、`playFaceAnimation("666_RE_Bye")` 臉都沒有變化，同一個 `001_A1_TFaceL` 用 `playMotion` 就播得出來。
+`playFaceAnimation` 用的是表情名稱。官方的[表情預覽頁](https://developer-docs.nuwarobotics.com/sdk/kebbi_emoji_preview/showPic.html)列了 14 個表情，可以看每個表情的樣子。預覽頁上顯示的是 `TTS_JoyA` 這類短名稱，程式裡要在前面加上角色編號 `001_`：
+
+| 情緒 | 傳給 `playFaceAnimation` 的名稱 |
+|---|---|
+| 生氣 | `001_TTS_AngerA`、`001_TTS_AngerB` |
+| 輕蔑 | `001_TTS_Contempt` |
+| 厭惡 | `001_TTS_Disgust` |
+| 害怕 | `001_TTS_Fear` |
+| 開心 | `001_TTS_JoyA`、`001_TTS_JoyB`、`001_TTS_JoyC` |
+| 平靜 | `001_TTS_PeaceA`、`001_TTS_PeaceB`、`001_TTS_PeaceC` |
+| 難過 | `001_TTS_SadnessA`、`001_TTS_SadnessB` |
+| 驚訝 | `001_TTS_Surprise` |
+
+- 名稱後面不要再加其他字。預覽頁原始碼裡的 `001_TTS_JoyA_002` 是預覽圖的檔名，傳給 `playFaceAnimation` 會找不到動畫。
+- 002、003、007、008 角色也有同樣的 14 個表情。臉的服務會把開頭的編號換成機器人目前設定的角色編號，所以傳 `001_TTS_JoyA` 播的是目前角色的 JoyA。使用者換角色時，名稱不用改。
 
 ## Android
 
@@ -93,6 +110,23 @@ mRobot.UnityFaceManager().playMotion("001_A1_TFaceL", new IonCompleteListener.St
 - 播完還要顯示臉時，建議再呼叫一次 `showFace()`，因為播完後約 1 秒，臉會自己收起來、露出 app 畫面；名稱不存在（`J2_Hug`）時也一樣，呼叫後不久就收起來。
 - Unity 的 `Nuwa.PlayMotion` 播完後臉留著。
 
+### 依表情名稱播表情
+
+先照「顯示臉：要等臉的服務連上」把臉顯示出來，再傳表情名稱（見「臉部動畫名稱」）：
+
+```java
+mRobot.UnityFaceManager().showFace();
+mRobot.playFaceAnimation("001_TTS_JoyB");
+```
+
+- `playFaceAnimation` 沒有播完通知。要接下一件事或收起臉時，自己設計時間，再呼叫 `hideFace()`。
+- 表情播完要回到平常的臉時，播待機動畫 `idle`。這個名稱不用加角色編號：
+
+  ```java
+  mRobot.playFaceAnimation("idle");
+  ```
+- 名稱不存在時臉不會變，app 也收不到錯誤；logcat 的 `Unity` 標籤會出現 `cannot find animName: <名稱>`，可以用來查名稱是否寫錯。
+
 ### 嘴型
 
 ```java
@@ -101,6 +135,7 @@ mRobot.mouthOn(100);    // 嘴巴開始動，數字越小動得越快
 mRobot.mouthOff();      // 嘴巴停止
 ```
 
+- 建議在臉播著待機動畫 `idle` 時才讓嘴巴動。正在播 `playFaceAnimation` 的表情時，先播 `idle`（見「依表情名稱播表情」），再呼叫 `mouthOn` 或 `mouthEmotionOn`。
 - `speed` 是換下一張嘴型圖的間隔（毫秒）。SDK 註解建議 50（最快）到 100（最慢）。
 - 念完一句話後要自己關嘴：在 `onTTSComplete` 裡呼叫 `mouthOff()`（做法見 tts.md）。嘴巴會一直動到你呼叫 `mouthOff()`，念完一句話也不會自己停。
 - 呼叫 `startTTS` 時系統不會自己讓嘴巴動，臉顯示著也一樣。要嘴巴動，得自己呼叫 `mouthOn`。

@@ -20,7 +20,7 @@
 
 ## 動作名稱
 
-SDK 沒有附動作名稱清單。下面是已知的名稱：
+SDK 沒有附動作名稱清單。官方的[動作預覽頁](https://developer-docs.nuwarobotics.com/sdk/kebbi_motion_preview/showPic.html)列出 `666_` 開頭的預設動作，可以看每個動作的樣子；官方範例 [NuwaSDKExample](https://github.com/nuwarobotics/NuwaSDKExample) 的動作範例也用這些名稱。下面是已知的名稱：
 
 - `666_RE_Bye`：播得出來，會收到完成通知。本文件的例子用這個。
 - `888_ML_HandsUp_14`：播得出來。NB3 螢幕亮著時，收到開始、停止、完成通知；螢幕在休眠時曾收到 `onErrorOfMotionPlay(5)`，見下方「限制與已知狀況」。

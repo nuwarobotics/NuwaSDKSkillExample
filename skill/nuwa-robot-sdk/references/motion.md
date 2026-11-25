@@ -20,7 +20,7 @@ The table below lists every method this feature supports. Methods not in the tab
 
 ## Motion names
 
-The SDK does not ship a list of motion names. These are the known names:
+The SDK does not ship a list of motion names. The official [motion preview page](https://developer-docs.nuwarobotics.com/sdk/kebbi_motion_preview/showPic.html) lists the preset motions that start with `666_` and shows what each one looks like; the motion samples in the official [NuwaSDKExample](https://github.com/nuwarobotics/NuwaSDKExample) use these names too. These are the known names:
 
 - `666_RE_Bye`: plays, and you receive the completion notification. The examples in this document use it.
 - `888_ML_HandsUp_14`: plays. On NB3 with the screen on, you receive the start, stop, and completion notifications. With the screen asleep, `onErrorOfMotionPlay(5)` was received; see "Limitations and known behavior" below.
