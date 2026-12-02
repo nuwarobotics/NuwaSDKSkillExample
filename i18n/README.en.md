@@ -6,6 +6,8 @@ This repo is for developers who want to write apps for NUWA robots. NUWA is a ro
 
 The repo contains an Android sample app and a Unity sample app. They show how to make the robot speak, move, light its LEDs, respond to touch, listen for voice commands and track faces. It also contains an SDK guide, called the skill. The skill is written for AI coding assistants (Claude Code, Codex), and people can read it directly too; it is written in English, with a [Traditional Chinese version](../skill/nuwa-robot-sdk.zh-TW/SKILL.md) for reference. You can build and run the samples without an AI assistant.
 
+https://github.com/user-attachments/assets/df0afbc8-3aff-468b-bfb8-ffed9f68447e
+
 ## Directory layout
 
 | Path | Contents |

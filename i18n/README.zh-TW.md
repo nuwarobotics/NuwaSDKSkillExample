@@ -6,6 +6,8 @@
 
 repo 裡有一個 Android 範例 app 和一個 Unity 範例 app，示範如何讓機器人說話、做動作、亮燈、回應觸碰、聽語音指令和追蹤人臉。另外有一份 SDK 說明，稱為 skill。skill 是寫給 AI 程式助手（Claude Code、Codex）讀的，人也可以直接閱讀，說明為英文，另有[繁體中文對照版](../skill/nuwa-robot-sdk.zh-TW/SKILL.md)；不使用 AI 助手也能編譯和執行範例。
 
+https://github.com/user-attachments/assets/bf404777-8f34-4bba-a117-7731545f4f90
+
 ## 目錄結構
 
 | 路徑 | 內容 |

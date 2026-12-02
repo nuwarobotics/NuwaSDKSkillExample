@@ -6,6 +6,8 @@
 
 repo 里有一个 Android 示例 app 和一个 Unity 示例 app，示范如何让机器人说话、做动作、亮灯、回应触碰、听语音指令和追踪人脸。另外有一份 SDK 说明，称为 skill。skill 是写给 AI 程序助手（Claude Code、Codex）读的，人也可以直接阅读，说明为英文；不使用 AI 助手也能编译和运行示例。
 
+https://github.com/user-attachments/assets/bf404777-8f34-4bba-a117-7731545f4f90
+
 ## 目录结构
 
 | 路径 | 内容 |
