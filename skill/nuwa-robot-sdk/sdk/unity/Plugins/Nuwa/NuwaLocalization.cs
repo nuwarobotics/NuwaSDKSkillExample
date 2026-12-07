@@ -73,14 +73,3 @@ public class NuwaLocalization
 
 
 }
-
-//ja_JP , systemLang: Japanese
-//ko_KR, systemLang : Korean
-//zh_TW_#Hant , systemLang : ChineseTraditional 
-//zh_HK_#Hant , systemLang : ChineseTraditional 
-//zh_HK_#Hant , systemLang : ChineseTraditional 
-//en_US , systemLang : English
-//en_GB, systemLang : English
-// systemLang : Unknown , localeString: uz_UZ <- 烏茲別克
-// systemLang : Russian , localeString: ru_UZ <- 俄羅斯
-// systemLang : Arabic , localeString: ar_AE <- 阿拉伯

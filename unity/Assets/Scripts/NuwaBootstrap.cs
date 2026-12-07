@@ -20,7 +20,7 @@ public class NuwaBootstrap : MonoBehaviour
     }
     void ServiceStarted() { RunOnMainThread(() => {
         Ready = true; ReceivedReadyEvent = true;
-        Debug.Log("[NuwaBootstrap] 機器人服務就緒");
+        Debug.Log("[NuwaBootstrap] Robot service ready");
     }); }
     void ServiceStopped() { RunOnMainThread(() => Ready = false); }
     void ServiceRecovered() { RunOnMainThread(() => Ready = true); }

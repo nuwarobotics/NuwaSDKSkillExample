@@ -46,7 +46,7 @@ If no one starts speaking within about 12 seconds after listening starts, you re
 
 ### Result on success
 
-On success you receive `onSpeech2TextComplete(false, json)`, and the text is in the `result` field of `json`. An example actually received by an Android app: `{"result":"你好","x-trace-id":"…","engine":"Google Cloud","type":2,"class":"…GoogleASREngine$2","version":1}` (`你好` = "hello").
+On success you receive `onSpeech2TextComplete(false, json)`, and the text is in the `result` field of `json`. An example received by an Android app: `{"result":"hello","x-trace-id":"…","engine":"Google Cloud","type":2,"class":"…GoogleASREngine$2","version":1}`.
 
 - When `VoiceResultJsonParser.parseVoiceResult(json)` cannot extract the text, it returns an empty string and prints an error stack trace in the log.
 - When the converted text is an empty string, the older documentation mentioned one possible cause: the robot system's time zone differs from the region it is in.

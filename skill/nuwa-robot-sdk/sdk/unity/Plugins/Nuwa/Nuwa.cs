@@ -168,7 +168,7 @@ public static partial class Nuwa
     }
 
     /// <summary>
-    /// 取得機器名稱
+    /// Gets the machine name
     /// </summary>
     /// <param name="resource_package_name"></param>
     /// <returns></returns>
@@ -181,13 +181,13 @@ public static partial class Nuwa
         string[] Result = null;
 #if UNITY_ANDROID && !UNITY_EDITOR
 
-            //首先获得UnityPlayer：
+            // Get UnityPlayer first:
             var playerCls = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-            //由此可以获得当前activity：
+            // From it, get the current activity:
             var activity = playerCls.GetStatic<AndroidJavaObject>("currentActivity");
-            //同时还可以获得applicationContext：
+            // Also get the applicationContext:
             var applicationContext = activity.Call<AndroidJavaObject>("getApplicationContext");
-            //使用createPackageContext抓取對應的context, resource_package_name
+            // Use createPackageContext to get the context of resource_package_name
             var otherContext = applicationContext.Call<AndroidJavaObject>("createPackageContext", resource_package_name, 0);
             //androidJavaClass.CallStatic<float>("getMotorPresentPossitionInDegree", mortorid);
 		Result = androidJavaClass.CallStatic<String []>("GetMachineName", otherContext);
@@ -195,7 +195,7 @@ public static partial class Nuwa
         Debug.Log("Nuwa.GetText();");
 #endif
 
-        //回傳getMachineName
+        // Return getMachineName
         if (Result != null)
         {
             Debug.Log(" name : " + Result[0] + " , " + Result[1]);
@@ -391,7 +391,7 @@ public static partial class Nuwa
     }
 
     /// <summary>
-    /// 呼叫Android端的Activity離開遊戲
+    /// Calls the Android Activity to exit the app
     /// </summary>
     public static void ExitGame()
     {

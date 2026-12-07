@@ -95,22 +95,22 @@ If you are an AI assistant helping with development:
 
 The settings screens differ between the two models; follow the one for the robot in front of you. If you are not sure which one applies, try one first. If the robot is already connected, you can check with `adb shell getprop ro.product.model`.
 
-The labels below are the robot's Traditional Chinese UI text, with an English translation in parentheses.
+The labels below are the robot's UI text with the system language set to English.
 
 **NB3 (Android 15)**
-1. Open Kebbi's Settings (設定): tap "Settings" in the app menu, or pull down from the top of the screen and tap "Settings".
-2. Tap "Developer options" (開發人員選項) at the bottom of the left menu.
-3. Turn on "Use developer options" (使用開發人員選項).
-4. Turn on "Debugging" (偵錯). Once it is on, the robot's IP (for example `192.168.1.23`) is shown below the switch. Use this IP for the Wi-Fi connection.
-- If the left menu has no "Developer options": tap "About device" (關於設備) 10 times in a row, and "Developer options" appears in the menu. Tapping another 10 times hides it again, so after tapping, check that the menu item has appeared.
-- Once "Debugging" is on, the USB connection works like a normal Android phone: plug in the USB cable and `adb devices` shows the robot.
+1. Open Kebbi's Settings: tap "Settings" in the app menu, or pull down from the top of the screen and tap "Settings".
+2. Tap "Developer Options" at the bottom of the left menu.
+3. Turn on "Use developer options".
+4. Turn on "Debug". Once it is on, the robot's IP (for example `192.168.1.23`) is shown below the switch. Use this IP for the Wi-Fi connection.
+- If the left menu has no "Developer Options": tap "About Device" 10 times in a row, and "Developer Options" appears in the menu. Tapping another 10 times hides it again, so after tapping, check that the menu item has appeared.
+- Once "Debug" is on, the USB connection works like a normal Android phone: plug in the USB cable and `adb devices` shows the robot.
 
 **NB2 and other older models** (steps from the official public tutorial, which uses Kebbi Air as the model)
-1. Open the robot's settings screen and choose "About Kebbi" (關於凱比) at the bottom.
+1. Open the robot's settings screen and choose "About Kebbi" at the bottom.
 2. Tap "About Kebbi" 10 times in a row; extra developer settings appear in the menu. Tapping another 10 times hides them again, so after tapping, check that the menu items have appeared.
 3. Tap "HOME SETTING" and enter "Default App".
 4. Tap the back arrow (←) at the top left to enter the original Android settings screen.
-5. In the device information, find "Build number" (版本號碼) and tap it repeatedly until Developer options appear.
+5. In the device information, find "Build number" and tap it repeatedly until Developer options appear.
 6. Under "System" → "Advanced" → "Developer options", turn on "USB debugging".
 
 ### USB connection
@@ -130,8 +130,8 @@ The robot's Wi-Fi debugging always uses port 8888; 5555 is refused. This is not 
 1. Connect the robot and the computer to the same Wi-Fi network. Set up the robot's Wi-Fi in its settings screen.
 2. Check that the robot's Wi-Fi debugging is on:
    - NB2: port 8888 is on by default. Use Wi-Fi debugging only on a trusted development network.
-   - NB3: controlled by the Kebbi Settings → Developer options → "Debugging" switch; once it is on, the robot accepts connections on port 8888.
-3. Find the robot's IP: on NB3 it is shown directly below the "Debugging" switch in Developer options; you can also look at the connection info under Settings → "Internet" (網際網路) → "Wi-Fi"; or connect over USB first and run `adb -s <serial> shell ip -4 addr show wlan0`, where the address after `inet` is the IP.
+   - NB3: controlled by the Kebbi Settings → Developer Options → "Debug" switch; once it is on, the robot accepts connections on port 8888.
+3. Find the robot's IP: on NB3 it is shown directly below the "Debug" switch in Developer Options; you can also look at the connection info under Settings → "Internet" → "Wi-Fi"; or connect over USB first and run `adb -s <serial> shell ip -4 addr show wlan0`, where the address after `inet` is the IP.
 4. Run `adb connect <robot IP>:8888`. Seeing `connected to …` means it is connected. If you are not sure about the port, run `adb mdns services` to see the port the robot advertises.
 5. After connecting, use `<robot IP>:8888` as the serial after `-s`.
 6. The robot's IP may change (new network, reboot). If you cannot connect, first re-check the IP as in step 3.
@@ -250,8 +250,8 @@ public class MainActivity extends AppCompatActivity {
         mRobot.registerRobotEventListener(new RobotEventCallback() {
             @Override
             public void onWikiServiceStart() {
-                Log.d("HelloRobot", "機器人服務就緒"); // log text: "robot service ready"
-                mRobot.startTTS("你好，很高興認識你"); // robot speaks in Chinese: "Hello, nice to meet you"
+                Log.d("HelloRobot", "Robot service ready");
+                mRobot.startTTS("Hello, nice to meet you");
             }
         });
     }
@@ -278,9 +278,9 @@ Run it and confirm the robot says the sentence:
 1. In the project root, run `./gradlew assembleDebug`, which produces `app/build/outputs/apk/debug/app-debug.apk`.
 2. Connect the robot as in "Connect to the robot (adb)", then run `adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk`.
 3. Run `adb -s <serial> shell am start -S -n <package name>/.MainActivity`, or open the app from the robot's menu.
-4. Expected result: within about 1 second after the app opens, the robot starts saying "你好，很高興認識你" ("Hello, nice to meet you").
+4. Expected result: within about 1 second after the app opens, the robot starts saying "Hello, nice to meet you".
 5. If you hear no sound, run `adb -s <serial> logcat -d -s HelloRobot`:
-   - If you do not see "機器人服務就緒" ("robot service ready"), the app did not receive `onWikiServiceStart()`. First run `adb -s <serial> logcat -d -s AndroidRuntime` to see whether the app crashed, and check the cause of the crash against "FAQ".
+   - If you do not see "Robot service ready", the app did not receive `onWikiServiceStart()`. First run `adb -s <serial> logcat -d -s AndroidRuntime` to see whether the app crashed, and check the cause of the crash against "FAQ".
    - If you do see it, check the robot's volume.
 
 ## Quick start: Unity
@@ -331,7 +331,7 @@ Follow this section and the build produces an APK (launcher activity `com.u2a.sd
            Nuwa.onWikiServiceStart += () => RunOnMainThread(() =>
            {
                Ready = true;
-               Debug.Log("[NuwaBootstrap] 機器人服務就緒"); // log text: "robot service ready"
+               Debug.Log("[NuwaBootstrap] Robot service ready");
            });
            Nuwa.onWikiServiceStop += () => RunOnMainThread(() => Ready = false);
 
@@ -363,7 +363,7 @@ Follow this section and the build produces an APK (launcher activity `com.u2a.sd
    - If the app called `Nuwa.UnlockWheel()` and did not call `Nuwa.LockWheel()` afterwards, the package locks the wheels again during cleanup; see "Cleanup rules before leaving the app".
    - When HOME is pressed, the package releases the SDK first, and only then does your `OnApplicationPause` or service-stop event run. Calling `Nuwa` methods at that point (stop speaking, hide the face, etc.) produces a `NullPointerException`, which the package catches, so there is no crash. Cleanup code should check `NuwaBootstrap.Ready` first; if it is false, stop calling `Nuwa` methods, since the package has already cleaned up.
 7. Build: File → Build Settings → Build. After the APK is produced, install and start it using the table in "Connect to the robot (adb)".
-8. If you hear no sound 30 seconds after opening the app, run `adb -s <serial> logcat -d -s Unity` (the `Debug.Log` tag of a Unity app in logcat is `Unity`) and look for `[NuwaBootstrap] 機器人服務就緒` (log text: "robot service ready"):
+8. If you hear no sound 30 seconds after opening the app, run `adb -s <serial> logcat -d -s Unity` (the `Debug.Log` tag of a Unity app in logcat is `Unity`) and look for `[NuwaBootstrap] Robot service ready`:
    - If you cannot find it, the service did not become ready. First run `adb -s <serial> logcat -d -s AndroidRuntime` to see whether the app crashed, then check the subscription order in step 3.
    - If you find it, check the robot's volume.
 
@@ -430,7 +430,7 @@ The table below lists the symptoms you see when compiling, initializing, or usin
 | The expression face does not appear after calling `showFace()` | The expression face service is not connected yet | Wait until `UnityFaceManager().isServiceConnected()` returns true, then call |
 | Speech-to-text or command recognition returns `_VOICETIMEOUT_` and `isError` is true | No one started speaking within about 12 seconds after listening began; the person spoke, but continuous sound nearby (video playback, other people talking, a fan) or distance from the robot kept the cloud from recognizing any words; or the robot has lost its network connection and the cloud returned no result | Have the speaker move closer to the robot and face it, mute nearby computers and phones, and try again. Playing a recording through computer speakers is not detected. If it still times out, check the robot's network as in the next row |
 | Command recognition (`onMixUnderstandComplete`) returns `isError` true with `GC_ERROR_API init ERROR` | Cloud recognition is not ready: the robot cannot reach the network, or it has just started and has not finished signing in to the cloud service | Check that the robot can reach the internet (for example `adb shell ping -c 1 speech.googleapis.com`). If it cannot, turn the robot's Wi-Fi off and on, wait about 30 seconds, and try again. Right after the robot starts, wait about 30 seconds before listening |
-| No result or notification after requesting command recognition | The system language is set to the language of another sales region (for example, a robot sold in Taiwan set to Japanese or Simplified Chinese) | Set the system language to the language of the region where the robot is sold, and use phrases in that language. Check the separate "Voice language" setting as part of troubleshooting. Set an app-side timeout. See [Phrase rules](references/voice-command.md#phrase-rules) |
+| No result or notification after requesting command recognition | The system language is set to the language of another sales region (for example, a robot sold in Taiwan set to Japanese or Simplified Chinese) | Set the system language to the language of the region where the robot is sold, and use phrases in that language. Check the separate "Conversation Language" setting as part of troubleshooting. Set an app-side timeout. See [Phrase rules](references/voice-command.md#phrase-rules) |
 | Unity: after starting face tracking, buttons on the screen cannot be pressed | The camera service's window takes focus, and Unity UI ignores touch after losing focus | When focus is lost, set the EventSystem's focus back. See `references/camera.md`, "Input focus handling after the camera starts" |
 | Unity: the robot is touched, but the app receives no touch event | The app did not call `Nuwa.requestSensor` itself | Call it once yourself after the service is ready. See `references/touch.md` |
 | Unity: you subscribed to `Nuwa.onWikiServiceStart` but never receive it | You subscribed before `Nuwa.init()`, and `init()` cleared it | Call `Nuwa.init()` first, then subscribe; see "Quick start: Unity", step 3 |

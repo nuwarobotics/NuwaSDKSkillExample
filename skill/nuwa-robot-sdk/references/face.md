@@ -161,7 +161,7 @@ using UnityEngine;
 public class ShowFaceExample : MonoBehaviour
 {
     [SerializeField] string faceMotionName = "001_A1_TFaceL";
-    [SerializeField] string sentence = "你好，很高興認識你";   // spoken text, kept in Chinese: "Hello, nice to meet you"
+    [SerializeField] string sentence = "Hello, nice to meet you";   // spoken text
 
     void OnEnable()
     {

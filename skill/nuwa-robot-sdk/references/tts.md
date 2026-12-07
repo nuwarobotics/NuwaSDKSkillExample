@@ -31,7 +31,7 @@ Prerequisite: `mRobot` was created as in "Quick start: Android" in SKILL.md, and
    ```
 2. Call `startTTS`. The method returns immediately and does not wait for the speech to finish.
    ```java
-   mRobot.startTTS("你好，很高興認識你"); // "Hello, nice to meet you" (spoken in Chinese)
+   mRobot.startTTS("Hello, nice to meet you");
    ```
 3. When speech finishes you receive `onTTSComplete(false)`.
 
@@ -43,7 +43,7 @@ For the second parameter, use the language constants of `NuwaRobotAPI`, for exam
 mRobot.startTTS("Nice to meet you", NuwaRobotAPI.ENGLISH);
 ```
 
-- This form first changes the speaking language to the specified value, then speaks. If the next call does not specify a language, it returns to the original Chinese voice and does not keep using English.
+- This form first changes the speaking language to the specified value, then speaks. If the next call does not specify a language, it returns to the robot's default voice (its system language) and does not keep using the specified language.
 - If the robot does not have the specified language, the app receives no error (`isError` is always false).
 
 ### Stop
@@ -79,7 +79,7 @@ public class SayHello : MonoBehaviour
         if (NuwaBootstrap.Ready && !spoke)
         {
             spoke = true;
-            Nuwa.startTTS("你好，很高興認識你"); // "Hello, nice to meet you" (spoken in Chinese)
+            Nuwa.startTTS("Hello, nice to meet you");
         }
     }
 

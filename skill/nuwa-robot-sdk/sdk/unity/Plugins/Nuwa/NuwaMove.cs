@@ -6,7 +6,7 @@ using UnityEngine;
 public static partial class Nuwa
 {
     /// <summary>
-    /// 可動馬達的類型
+    /// Types of movable motors
     /// </summary>
     public enum NuwaMotorType
     {
@@ -42,12 +42,12 @@ public static partial class Nuwa
     }
 
     /// <summary>
-    /// 控制motor
+    /// Controls a motor
     /// </summary>
     /// <param name="mortorid"></param>
     /// <param name="position"></param>
     /// <param name="speedDegree"></param>
-    /// <returns>bool確認是否成功</returns>
+    /// <returns>Whether it succeeded</returns>
     public static bool setMotorPositionInDegree(int mortorid, float position, float speedDegree)
     {
         if (speedDegree <= 10) speedDegree = 10;

@@ -1,6 +1,6 @@
 # Command recognition (voice commands)
 
-First give the robot a set of phrases (for example "開燈" ("turn on the light"), "關燈" ("turn off the light"), "跳舞" ("dance")). When the robot hears one of them, it reports which one it heard. This document calls the set a "phrase set"; the SDK calls it a "grammar". When what the robot hears is not in the phrase set, it reports the text transcribed by the cloud instead.
+First give the robot a set of phrases (for example "turn on the light", "turn off the light", "dance"). When the robot hears one of them, it reports which one it heard. This document calls the set a "phrase set"; the SDK calls it a "grammar". When what the robot hears is not in the phrase set, it reports the text transcribed by the cloud instead. These example phrases are in English, so set the robot's system language to English (`en-US`) and check its Conversation Language setting. For other languages, see "Phrase rules".
 
 ## Supported methods
 
@@ -42,7 +42,7 @@ Prerequisite: `mRobot` has been created as in SKILL.md "Quick start: Android", a
            }
            String heard = VoiceResultJsonParser.parseVoiceResult(json);
            if (type == VoiceEventListener.ResultType.LOCAL_COMMAND) {
-               // heard is one phrase from the phrase set, for example "開燈" ("turn on the light")
+               // heard is one phrase from the phrase set, for example "turn on the light"
            } else if (type == VoiceEventListener.ResultType.UNDERSTAND) {
                // What was heard is not in the phrase set; heard is the text transcribed by the cloud
            }
@@ -53,7 +53,7 @@ Prerequisite: `mRobot` has been created as in SKILL.md "Quick start: Android", a
 2. Create the phrase set: call it inside `onWikiServiceStart()` (once the service is ready). The method returns immediately; the result arrives in `onGrammarState` from step 1.
    ```java
    SimpleGrammarData data = new SimpleGrammarData("demo");   // The name may only use lowercase English letters
-   data.addSlot("開燈", "關燈", "跳舞");                       // "turn on the light", "turn off the light", "dance"; can be called multiple times, any number of phrases each time
+   data.addSlot("turn on the light", "turn off the light", "dance"); // can be called multiple times, any number of phrases each time
    data.updateBody();
    mRobot.createGrammar(data.grammar, data.body);
    ```
@@ -79,12 +79,12 @@ These are the rules for the phrase set name and for each phrase. The method name
 - **Name**: lowercase English letters only; no digits, underscores or spaces.
 - **Each phrase**: must not contain these characters: `!` `<` `>` `|` `[` `]` `:` `(` `)` `/` `*` `;`, nor newlines or tabs. A phrase containing any of them is skipped, with only one error line in the Android log (tag `GrammarData`) and no exception thrown. When all phrases are skipped, `addSlot` returns `false`. Empty strings and `null` are skipped the same way.
 - **Include at least one valid phrase**, otherwise `updateBody()` returns `false` and `data.body` is empty.
-- **Which language to use**: write the phrases in the language of the region where the robot is sold, and set the system language to that language.
+- **Which language to use**: write the phrases in the language of the region where the robot is sold, or in English (`en-US`) where the robot offers it, and set the system language to that language.
   - Robots sold in Taiwan: with the system language set to Traditional Chinese (`zh-TW`), "早安" ("good morning") is recognized; with English (`en-US`), "good morning" is recognized.
   - Robots sold in Japan: with the system language set to Japanese (`ja-JP`), "おはよう" ("good morning") is recognized.
   - Robots sold in Simplified Chinese regions: with the system language set to Simplified Chinese (`zh-CN`), "早上好" ("good morning") is recognized.
   - When the system language is changed to the language of another region (for example, a robot sold in Taiwan set to Japanese or Simplified Chinese), the robot does not start listening and the app receives no notification, only a timeout. The app should therefore set its own timeout instead of waiting for a notification indefinitely.
-  - The robot's Settings also has a separate "Voice language" page next to the display language. The options on that page depend on the sales region; for example, robots sold in Taiwan offer `en-US`, `zh-TW`, `nan-TW` and `hak-TW`. When troubleshooting, check both the display language and the voice language.
+  - The robot's Settings also has a separate "Conversation Language" setting under "Languages and Sound", next to the display language. The options for that setting depend on the sales region; for example, robots sold in Taiwan offer `en-US`, `zh-TW`, `nan-TW` and `hak-TW`. When troubleshooting, check both the display language and the conversation language.
   - We recommend reading the system language once when the app starts (a standard Android feature, not a NUWA SDK method). Read it independently of any app-specific language setting: in Java use `Resources.getSystem().getConfiguration().getLocales().get(0)`, because `java.util.Locale.getDefault()` may return the app's language instead once the app sets its own language. When troubleshooting, you can ask the user to restore a system language that previously worked on the robot; this guide does not cover changing the system language from an app. Still set your own timeout, because the user may ignore the message.
 - **Creating a set again under the same name overwrites it**: the old phrases are removed. To change the phrases, just recreate the set under the same name.
 
@@ -101,8 +101,8 @@ using UnityEngine;
 
 public class VoiceCommandSample : MonoBehaviour
 {
-    // The phrases the robot should understand (開燈 = turn on the light, 關燈 = turn off the light, 跳舞 = dance). Each phrase must not contain ! < > | [ ] : ( ) / * ;
-    static readonly string[] Phrases = { "開燈", "關燈", "跳舞" };
+    // The phrases the robot should understand. Each phrase must not contain ! < > | [ ] : ( ) / * ;
+    static readonly string[] Phrases = { "turn on the light", "turn off the light", "dance" };
 
     bool prepared;
 

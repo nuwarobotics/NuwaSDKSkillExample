@@ -28,10 +28,10 @@ public static partial class Nuwa
     public enum ResultType
     {
         NONE,
-        /// <summary> 雲端 </summary>
+        /// <summary> Cloud </summary>
         UNDERSTAND,
         RECOGNIZE,
-        /// <summary> 本地 </summary>
+        /// <summary> Local </summary>
         LOCAL_COMMAND
     }
 
@@ -126,7 +126,7 @@ public static partial class Nuwa
             {
                 if (json == null || json.Length == 0)
                 {
-                    Debug.Log("Result Type : " + resultType + " json : 為空 ");
+                    Debug.Log("Result Type : " + resultType + " json : empty ");
                     if (Nuwa.onLocalCommandException != null)
                         Nuwa.onLocalCommandException(resultType, string.Empty);
                 }
@@ -182,12 +182,12 @@ public static partial class Nuwa
             return JsonUtility.ToJson(this);
         }
 
-        /// <summary> ASR result(String base)​ </summary>
+        /// <summary> ASR result(String base) </summary>
         public string result;
     }
 
     /// <summary>
-    /// Localcommand 舊的語音辨識的Json資料結構
+    /// Localcommand: JSON data structure of the legacy speech recognition
     /// </summary>
 	[Serializable]
     public struct VoiceRecognition
